@@ -1,4 +1,4 @@
-// V1.0
+// V1.1
 /* Alpine component: SimpleMenu dropdown navigation and cursor key handling. */
 
 if (!window.__simpleMenuLoaded) {
@@ -13,12 +13,40 @@ if (!window.__simpleMenuLoaded) {
             this.$root.addEventListener('keydown', (event) => {
                 if (event.key === 'Tab' && this.open) {
                     this.onTab(event);
+                } else if (this.open && event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    this.onPrintableChar(event);
                 }
             }, true);
         },
 
         menuItems() {
             return Array.from(this.$refs.panel ? this.$refs.panel.querySelectorAll('[role^="menuitem"], a, button') : []);
+        },
+
+        onPrintableChar(event) {
+            const char = event.key.toLowerCase();
+            const list = this.menuItems();
+            if (list.length === 0) return;
+
+            const currentIndex = list.indexOf(document.activeElement);
+            const baseIndex = currentIndex !== -1 ? currentIndex : this.activeIndex;
+            const start = baseIndex >= 0 ? baseIndex + 1 : 0;
+
+            for (let i = 0; i < list.length; i++) {
+                const index = (start + i) % list.length;
+                const item = list[index];
+                if (item.disabled || item.getAttribute('aria-disabled') === 'true') {
+                    continue;
+                }
+                const text = (item.innerText || item.textContent || '').trim().toLowerCase();
+                if (text.startsWith(char)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    this.activeIndex = index;
+                    item.focus();
+                    return;
+                }
+            }
         },
 
         onTab(event) {
