@@ -48,6 +48,8 @@ struct BreadcrumbTests {
         #expect(html.contains("aria-label=\"Home\""))
         #expect(html.contains("data-content-piece=\"link.home\""))
         #expect(html.contains("data-content-target=\"/home\""))
+        #expect(html.contains("class=\"hidden md:inline-block underline underline-offset-8"))
+        #expect(html.contains("group-focus:!no-underline\">Home</span>"))
     }
 
     @Test("renders current segment with page semantics as span")
@@ -149,13 +151,13 @@ struct BreadcrumbTests {
             english.contains("data-i18n-aria-label=\"breadcrumb.navigation\"")
         )
         #expect(english.contains("data-i18n=\"breadcrumb.home\""))
-        #expect(english.contains(">Home</p>"))
+        #expect(english.contains(">Home</span>"))
 
         let german = I18n.render(language: "de") {
             renderHTML(Breadcrumb(ctx).render())
         }
         #expect(german.contains("aria-label=\"Brotkrümelnavigation\""))
         #expect(german.contains("aria-label=\"Startseite\""))
-        #expect(german.contains(">Startseite</p>"))
+        #expect(german.contains(">Startseite</span>"))
     }
 }

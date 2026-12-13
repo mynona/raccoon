@@ -29,6 +29,13 @@ public struct BreadcrumbStyles {
         "focus-within:!no-underline focus:!no-underline focus:rounded",
     ].joined(separator: " ")
 
+    public static let homeLabel: String = [
+        "hidden md:inline-block",
+        CommonStyles.linkDecoration,
+        CommonStyles.linkDecorationWeight,
+        "hover:!decoration-4 hover:decoration-link-hover dark:hover:decoration-link-hover group-focus:!no-underline",
+    ].joined(separator: " ")
+
     public static let itemSeparatorColor: String = CommonStyles.textColorDefault
 
     // MARK: current

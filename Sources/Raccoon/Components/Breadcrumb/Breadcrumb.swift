@@ -25,28 +25,22 @@ public struct Breadcrumb: TemplateRepresentable {
             Li {
 
                 A {
+                    Svg.icon(
+                        .house,
+                        title: Self.home,
+                        width: 16,
+                        height: 16,
+                        role: .img
+                    )
+                    .class("inline-block md:hidden")
 
-                    Div {
-
-                        Svg.icon(
-                            .house,
-                            title: Self.home,
-                            width: 16,
-                            height: 16,
-                            role: .img
-                        )
-                        .class("inline-block md:hidden")
-
-                        P(Self.home.resolved)
-                            .localized(Self.home)
-                            .class("hidden md:inline-block")
-
-                    }
-                    .class("flex flex-row items-center")
+                    Span(Self.home.resolved)
+                        .localized(Self.home)
+                        .class(styles.homeLabel)
                 }
                 .href(data.homeUrl)
                 .localized(.ariaLabel, Self.home)
-                .addClass(styles.itemActive)
+                .class("group \(styles.itemActive)")
                 // Matomo
                 .flagAttribute("data-track-content")
                 .setAttribute(
