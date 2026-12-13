@@ -220,6 +220,22 @@ struct LocalizedTextTests {
         #expect(usedKeys == ["label.required"])
     }
 
+    @Test(
+        "included namespaces put all their texts into the page dictionary, unknown ones are ignored"
+    )
+    func includeNamespaces() {
+        let keys = I18n.render(language: "de", collectsUsedKeys: true) {
+            I18n.include(namespaces: ["errorsummary", "doesnotexist"])
+            return I18n.context.usedKeys
+        }
+        #expect(!keys.isEmpty)
+        #expect(keys.allSatisfy { $0.hasPrefix("errorsummary.") })
+        #expect(keys.contains("errorsummary.other"))
+
+        I18n.include(namespaces: ["errorsummary"])
+        #expect(I18n.context.usedKeys.isEmpty)
+    }
+
     @Test("without collecting nothing is recorded")
     func noCollectingByDefault() {
         _ = builtIn.resolved

@@ -59,6 +59,18 @@ public enum I18n {
         )
     }
 
+    /// Adds every built-in text of the given components to the page dictionary. Use it for components that
+    /// the page loads later (a form that is fetched and inserted), because they are not rendered with the
+    /// page and their keys would otherwise be missing in the browser.
+    /// Unknown namespaces are ignored. Without collecting nothing is recorded.
+    public static func include(namespaces: [String]) {
+        for namespace in namespaces {
+            for key in (Translations.all[namespace] ?? [:]).keys {
+                context.record("\(namespace).\(key)")
+            }
+        }
+    }
+
     /// The browser store. Idempotent. Only needed for live language switching.
     public static func engine() -> Script {
         Script()
