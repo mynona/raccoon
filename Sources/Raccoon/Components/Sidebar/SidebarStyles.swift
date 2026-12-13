@@ -38,11 +38,12 @@ public struct SidebarStyles {
     ]
     .joined(separator: " ")
 
-    /// The scrolling area. Collapsed, the icons start below the header (54px, 62px from `md`, 78px from `xl`;
+    /// The scrolling area. It is `relative`, so that the absolutely positioned `sr-only` texts inside are clipped by it
+    /// and cannot make the document scroll below the sidebar. Collapsed, the icons start below the header (54px, 62px from `md`, 78px from `xl`;
     /// 14px more with a tall header), clear of the toggle button.
     public static func content(isHeaderTall: Bool) -> String {
         [
-            "flex-1 overflow-y-auto overflow-x-hidden overscroll-contain shadow-xl",
+            "relative flex-1 overflow-y-auto overflow-x-hidden overscroll-contain shadow-xl",
             "px-4 pt-4 xl:pt-6 group-data-[sidebar=collapsed]/body:px-0",
             animation,
             isHeaderTall
@@ -68,11 +69,15 @@ public struct SidebarStyles {
             CommonStyles.cursorPointer,
             CommonStyles.borderColorDefault,
             CommonStyles.backgroundLight,
-            CommonStyles.hoverDefault,
-            CommonStyles.focusDefault,
+            toggleRings,
         ]
         .joined(separator: " ")
     }
+
+    // The default rings use a black offset in dark mode, which shows as a black halo around the round button
+    // and its icon. The offset takes the surface color of the sidebar instead.
+    static let toggleRings: String =
+        "hover:ring-2 hover:ring-offset-2 hover:ring-offset-surface hover:ring-hoverring focus:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-surface focus-within:ring-focusring"
 
     public static let toggleIconExpanded: String =
         "group-data-[sidebar=collapsed]/body:hidden"
