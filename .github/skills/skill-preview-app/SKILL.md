@@ -64,22 +64,17 @@ All preview views render inside the standalone `Basic` template (`Sources/Previe
   - Renders `SkipLink().render()` at the very top of `<body>`.
   - The main content area has `id="main"` and `role="main"` to receive skip link focus.
 - **Top Bar & Sidebar Architecture**:
-  - Full-width top bar (`<header role="banner">`) stretching across the viewport with theme border (`CommonStyles.borderColorTheme`).
-  - Top bar controls: hamburger menu button (visible on `< lg`, hidden on `lg+`), `DarkLightModeToggle`, and `ThemeSwitcher` on the left; `LanguageSwitcher` aligned to the right.
-  - When the sidebar is visible (`lg+`), the menu icons start at the width of the sidebar plus the padding of the content area (`topbar-sidebar-padding`), perfectly aligning with the content title.
-  - Responsive drawer/sidebar behavior matching `TemplateCms`:
-    - Below `lg` (< 1024px): sidebar is hidden in an accessible off-canvas drawer (`<nav id="burger-menu">` with `x-trap.noscroll` dialog) triggered by the hamburger button, with sticky close button (`x_lg`).
-    - At `lg+` (≥ 1024px): persistent fixed desktop sidebar (`lg:fixed lg:inset-y-0 lg:w-80`) with independent vertical scrolling (`overflow-y-auto overscroll-contain`).
-  - Light mode readability: uses `CommonStyles.backgroundLight` (pure white in light mode), `CommonStyles.textColorHighContrast` (near-black text), and `text-black dark:text-gray-200` for links.
+  - The navigation is the Raccoon `Sidebar` component (not a preview page of its own: the preview itself demonstrates it). It is docked on every screen size, takes its own space (`SidebarStyles.shell` row with the sidebar and a `SidebarStyles.page` column for header and main, so neither needs padding for it) and collapses to an icon rail with a button on its border. The state is remembered under `SidebarData.storageKey` (`preview-sidebar`).
+  - `<body>` is an Alpine scope (`x-data=""`) and calls `.sidebarLayout()` (after `.class(...)`, which would replace its class).
+  - Every item in `PreviewNavigation.icons` has an icon, shown while collapsed (an item without one shows the default `.dot`). Variants of one component share its icon, and a component uses the icon it renders itself (for example `DarkLightModeToggle`, `LanguageSwitcher`, `ThemeSwitcher`).
+  - Top bar (`<header role="banner">`, `z-30`, padding `SidebarStyles.headerPadding`) in the page column with theme border (`CommonStyles.borderColorTheme`): `DarkLightModeToggle` and `ThemeSwitcher` on the left, `LanguageSwitcher` on the right. There is no hamburger menu and no off-canvas drawer.
+  - Light mode readability: uses `CommonStyles.backgroundLight` (pure white in light mode) and `CommonStyles.textColorDefault`.
 - **Sidebar Search Field**:
-  - Directly uses the canonical `SearchField` component:
-    - Configured with `SearchField(SearchFieldData(name: "sidebarSearchInput", bindModel: "search", bindRef: "searchInput", placeholder: "Filter components...", ariaLabel: "Filter components", size: .sm))`.
-    - Compact size variant (`size: .sm`) applies 16px icon, `text-sm` input styling, and compact clear button padding while maintaining container padding (`py-2.5`).
-    - Focus restoration on clear via `$nextTick`.
+  - Provided by the `Sidebar` component (`SearchField`, `size: .sm`), configured with `SidebarData.searchPlaceholder` / `searchAriaLabel`. It is hidden while the sidebar is collapsed.
 - **Template External Tab Links**:
   - All template previews (`TemplateAuth`, `TemplateCms`, `TemplateErrorCms`, `TemplateFrontend`, `TemplateSystem`) open in a new browser tab.
   - They have `isOpenInNewTab = true` in `PreviewNavigation.swift`.
-  - In the sidebar, they render `target="_blank"`, `rel="noopener noreferrer"`, and an `Svg.icon(.arrow_up_right_square, width: 16, height: 16)` icon wrapped in a `Span` with `pr-2 flex items-center` to preserve the 16×16 minimum size.
+  - In the sidebar, they render `target="_blank"`, `rel="noopener noreferrer"` and the `arrow-up-right-square` indicator (`SidebarItem.isOpenInNewTab`).
 
 ---
 
@@ -109,7 +104,7 @@ Whenever modifying the preview application:
 - [ ] No view carries an unused property, constructor parameter, or import left over from a previous refactor (verify by checking it's actually read inside `render(_:)`).
 - [ ] All controller structs conform to `RouteCollection, Sendable`, and every route handler method is marked `@Sendable`.
 - [ ] No dead/unregistered handler methods remain in a controller (every `func` in a controller is wired up in `boot(routes:)` or is a legitimate private helper it calls).
-- [ ] The sidebar is positioned on the left with independent scrolling.
+- [ ] The sidebar is positioned on the left (sticky, independent scrolling) and collapses to icons with a tooltip on hover.
 - [ ] Search field uses `SearchField` component (`size: .sm`) with working clear button.
 - [ ] Light mode and dark mode both maintain WCAG AA contrast.
 - [ ] Template links open in a new tab with `arrow-up-right-square` (16×16) and `pr-2`.

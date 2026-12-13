@@ -36,6 +36,57 @@ public struct PreviewNavGroup: Sendable {
 
 public enum PreviewNavigation {
 
+    /// Icons of the sidebar, shown while it is collapsed. A component without an entry shows the default dot.
+    static let icons: [String: SvgIcon] = [
+        // Input elements
+        "Check": .check_square, "CheckboxSelect": .ui_checks,
+        "DatePicker": .calendar_date, "FileUpload": .cloud_arrow_up,
+        "HiddenField": .incognito, "InputField": .input_cursor_text,
+        "InputList": .plus_circle, "MultiSelect": .ui_checks_grid,
+        "MultipleFileUpload": .cloud_arrow_up, "PasswordInput": .eye,
+        "Radio": .record_circle, "RadioGroup": .ui_radios,
+        "SearchField": .search, "SingleSelect": .menu_button_wide,
+        "TextAreaField": .textarea_t, "ToggleSwitch": .toggle_on,
+        "ViewMaskedSecret": .eye_slash,
+        // Forms
+        "ErrorMessage": .dash_circle,
+        // Variants of one component share its icon
+        "FormBuilder (dialog)": .card_checklist,
+        "FormBuilder (error summary)": .card_checklist,
+        "FormBuilder (page)": .card_checklist,
+        "FormBuilder (submit validation)": .card_checklist,
+        "HelperText": .chat_left_dots, "Label": .asterisk,
+        // Actions
+        "ActionButton": .cursor, "ByMeACoffee": .cup_hot,
+        "CopyToClipboard": .copy, "LinkButton": .arrow_right_square,
+        // Navigation
+        "Breadcrumb": .chevron_right, "Dropdown": .chevron_down,
+        "HyperLink": .link_45deg, "LinkList": .arrow_right_circle,
+        "Pagination": .newspaper, "SimpleMenu": .list,
+        "SkipLink": .skip_forward, "Stepper": .bar_chart_steps,
+        "TabGroup": .folder2, "TablePaginator": .skip_end,
+        // Feedback
+        "CookieBanner": .shield_check, "DeleteModal": .exclamation_triangle,
+        "Notification": .info_circle, "Rating (Thumbs)": .star,
+        "Rating (Stars)": .star, "Rating (No Likert)": .star,
+        "Toast": .megaphone, "Tooltip": .chat_square_dots,
+        "YesNoRating": .hand_thumbs_up,
+        // Data display
+        "Avatar": .person_fill, "Badge": .hash, "DataTable": .table,
+        "Definition": .book, "Pill": .capsule, "SimpleTable": .grid_3x3,
+        // Content
+        "Accordion": .plus_lg, "AudioPlayer": .play,
+        "Carousel": .images, "CodeBlock": .code_square,
+        "Glossary": .journal_bookmark, "GlossaryEntry": .question_circle,
+        "Icons": .emoji_smile, "KeyboardKey": .command,
+        "KeyTakeaways": .lightbulb, "Logo": .hexagon,
+        "MarkdownBlock": .markdown, "Mermaid": .diagram_3, "Quote": .quote,
+        "References": .journal_text,
+        // Settings
+        "DarkLightModeToggle": .moon, "LanguageSwitcher": .globe,
+        "Spacer": .distribute_vertical, "ThemeSwitcher": .palette2,
+    ]
+
     public static let groups: [PreviewNavGroup] = [
         PreviewNavGroup(
             name: "Raccoon",

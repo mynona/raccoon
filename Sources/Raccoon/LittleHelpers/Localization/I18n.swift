@@ -171,6 +171,7 @@ public enum Translations {
         "linkbutton": linkbutton,
         "pagination": pagination,
         "searchfield": searchfield,
+        "sidebar": sidebar,
         "toast": toast,
         "yesnorating": yesnorating,
     ]

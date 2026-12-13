@@ -1,45 +1,11 @@
-// Preview app only. Alpine components of the Preview layout (Basic.swift) and of demo pages, plus the
-// $alert magic.
+// Preview app only. Alpine components of demo pages, plus the $alert magic.
 // They are registered with Alpine.data because the CSP build of Alpine cannot evaluate inline
 // object literals with methods, `window`, `if` or several statements.
-// Load before the Alpine bundle.
+// Load before the Alpine bundle. (The sidebar of the Preview layout is the Raccoon `Sidebar` component.)
 
 document.addEventListener('alpine:init', () => {
   // $alert('text') -> window.alert, for the click actions of the demo buttons and menus
   Alpine.magic('alert', () => (message) => window.alert(message));
-
-  Alpine.data('previewLayout', () => ({
-    showNavigation: false,
-    drawerOpen: false,
-    search: '',
-
-    init() {
-      const mq = window.matchMedia('(min-width: 1024px)');
-      mq.addEventListener('change', (e) => {
-        if (e.matches) this.closeNavigation();
-      });
-    },
-    toggleNavigation() {
-      this.showNavigation = !this.showNavigation;
-      this.drawerOpen = true;
-    },
-    closeNavigation() {
-      this.showNavigation = false;
-      this.drawerOpen = false;
-    },
-    onResize() {
-      if (window.innerWidth >= 1024) this.closeNavigation();
-    },
-    onNavigationClick(event) {
-      if (event.target.closest('a')) this.closeNavigation();
-    },
-    get query() {
-      return this.search.toLowerCase().trim();
-    },
-    matchesAny(titles) {
-      return !this.query || titles.some((t) => t.includes(this.query));
-    },
-  }));
 
   // Static state of the TablePaginator demo variants.
   Alpine.data('paginatorDemo', () => ({
