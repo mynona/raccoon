@@ -103,6 +103,20 @@ struct RatingTests {
         #expect(html.contains("x-trap.noscroll.inert=\"open\""))
     }
 
+    @Test("floating modal leaves horizontal space around its panel")
+    func floatingModalHorizontalSpacing() {
+        let html = renderHTML(
+            Rating(RatingData(id: "spacing", url: "/api/rating")).render()
+        )
+
+        #expect(
+            html.contains(
+                "class=\"fixed inset-0 z-50 flex items-start sm:items-center justify-center px-4 pt-[15vh] sm:pt-4 overflow-y-auto\""
+            )
+        )
+        #expect(html.contains("relative p-4 w-full max-w-md bg-surface-rating"))
+    }
+
     @Test("Content placement anchors the trigger to the enclosing block")
     func contentPlacementAnchorsToBlock() {
         let html = renderHTML(

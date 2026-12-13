@@ -380,7 +380,7 @@ html {
 --color-on-icon: var(--color-beacon-blue-800);
 --color-disabled: var(--color-beacon-blue-100);
 --color-on-disabled: var(--color-beacon-blue-400);
---color-on-success: var(--color-beacon-blue-success-600);
+--color-on-success: var(--color-beacon-blue-accent-light);
 --color-on-theme: var(--color-beacon-blue-accent);
 --color-hoverring: var(--color-beacon-blue-highlight);
 --color-focusring: var(--color-beacon-blue-accent);
@@ -440,7 +440,7 @@ html {
 --color-surface-error: color-mix(in srgb, var(--color-beacon-blue-error-600) 15%, transparent);
 --color-disabled: var(--color-beacon-blue-dark-700);
 --color-on-disabled: var(--color-beacon-blue-600);
---color-on-success: var(--color-beacon-blue-success-light);
+--color-on-success: var(--color-beacon-blue-accent-light);
 --color-on-surface-success: var(--color-beacon-blue-success-light);
 --color-surface-success: color-mix(in srgb, var(--color-beacon-blue-success-light) 15%, transparent);
 --color-on-surface-info: var(--color-beacon-blue-info-light);
