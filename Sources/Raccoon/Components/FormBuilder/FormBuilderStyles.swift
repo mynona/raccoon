@@ -24,8 +24,10 @@ public struct FormBuilderStyles {
 
     // MARK: actions
     public static let actionsPage: String = "flex flex-row flex-wrap gap-4 pt-4"
+    // The actions of a dialog are a row on every screen size: Cancel on the left, the main action on the right.
+    // The order is the order of the actions.
     public static let actionsDialog: String =
-        "flex flex-col sm:flex-row justify-end gap-4 pt-4"
+        "flex flex-row flex-wrap justify-end gap-4 pt-4"
     public static let actionsBanner: String =
         "pt-4 flex flex-col sm:flex-row gap-4"
     public static let actionsWidget: String = "flex flex-col gap-4 pt-4"

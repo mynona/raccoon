@@ -129,6 +129,11 @@ struct DeleteModalTests {
         #expect(html.contains("type=\"button\""))
         #expect(html.contains("deletemodal.cancel"))
         #expect(html.contains("open = false"))
+
+        // 5. Cancel is on the left, the main action on the right
+        let cancel = try #require(html.range(of: "deletemodal.cancel"))
+        let confirm = try #require(html.range(of: "deletemodal.yes"))
+        #expect(cancel.lowerBound < confirm.lowerBound)
     }
 
     @Test("validates form data when csrf token is omitted")

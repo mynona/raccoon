@@ -14,8 +14,9 @@ public struct SidebarStyles {
     /// so neither the header nor the content needs padding for it.
     public static let shell: String = "flex items-start min-h-dvh"
 
-    /// The page column beside the sidebar: header and main.
-    public static let page: String = "flex-1 min-w-0"
+    /// The page column beside the sidebar: header and main. The right padding is as wide as the margin of the sidebar
+    /// (`mr-6`), so the header and the content keep the same distance from the right edge of the window as from the sidebar.
+    public static let page: String = "flex-1 min-w-0 pr-6"
 
     /// The padding the sidebar expects from the page header: the header is 54px high (62px from `md`,
     /// 78px from `xl`) and the toggle button is aligned with the header icons. Use it on the inner row of the header.
@@ -67,6 +68,8 @@ public struct SidebarStyles {
                 : "absolute right-0 top-3 md:top-4 xl:top-6",
             "z-30 translate-x-1/2 inline-flex items-center justify-center size-8 rounded-full border shadow-xs",
             CommonStyles.cursorPointer,
+            // Without a text color the icon takes the default button color, which is dark in dark mode
+            "text-on-surface print:text-print",
             CommonStyles.borderColorDefault,
             CommonStyles.backgroundLight,
             toggleRings,

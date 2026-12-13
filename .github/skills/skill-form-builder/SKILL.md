@@ -111,7 +111,7 @@ Pattern: **thin shared helpers + per-entity field functions**:
 - Views: `cmsForm(id: "tag-create", csrfToken: context.csrfToken, fields: formFieldsTag(...), actions: cmsFormActions(label: "Create", cancelHref: "/cms/tags"))`.
 - Form ids are unique per form (`tag-create`, `article-edit`, `item-edit-<type>`).
 - Direct `FormBuilder(` use: article-view create-item bar (data-driven, 19 POST actions), dashboard maintenance form (with CSRF token), feedbacks delete dialog (`layout: .dialog`).
-- Dynamic form `item-edit` builds `[FormField]` per `ItemType`; non-field widgets go through `.custom(...)` in a `Sendable` wrapper struct (`TableJsonExample`).
+- Dynamic form of an item (`ItemFormFields` in the CMS, shown in place in the article preview) builds `[FormField]` per `ItemType`; non-field widgets go through `.custom(...)` in a `Sendable` wrapper struct.
 - Gotchas: `MultiSelect` name must stay `tags[]`; uploads (image/document/tts) must use the real upload fields so multipart is set; `CSRFProtectMiddleware` is only on the story/tag/topic/glossary-entry route groups, so other forms render a token that is not yet verified.
 
 ### 3.4 Not using it (yet)

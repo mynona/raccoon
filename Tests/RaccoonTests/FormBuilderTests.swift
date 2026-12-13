@@ -276,6 +276,8 @@ struct FormBuilderTests {
         )
         #expect(dialog.contains(FormBuilderStyles.actionsDialog))
         #expect(page.contains(FormBuilderStyles.actionsPage))
+        // A dialog keeps its actions in a row on every screen size, so Cancel stays left of the main action
+        #expect(!FormBuilderStyles.actionsDialog.contains("flex-col"))
     }
 
     @Test("renders banner layout for actions")

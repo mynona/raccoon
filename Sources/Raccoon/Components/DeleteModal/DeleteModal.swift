@@ -117,22 +117,7 @@ public struct DeleteModal: TemplateRepresentable {
                 csrfToken: data.csrfToken,
                 fields: [],
                 actions: [
-                    .button(
-                        ActionButtonData(
-                            action: data.deletionRedirect,
-                            clickAction: Self.closeExpression,
-                            method: .post,
-                            label: Self.yes,
-                            htmlType: .submit,
-                            buttonType: .warning,
-                            hasFullWidth: true,
-                            contentTracker: MatomoContentTracker(
-                                name: "delete-modal",
-                                piece: "button.delete",
-                                target: ""
-                            )
-                        )
-                    ),
+                    // Cancel on the left, the main action on the right
                     .button(
                         ActionButtonData(
                             action: "",
@@ -145,6 +130,22 @@ public struct DeleteModal: TemplateRepresentable {
                             contentTracker: MatomoContentTracker(
                                 name: "delete-modal",
                                 piece: "button.cancel",
+                                target: ""
+                            )
+                        )
+                    ),
+                    .button(
+                        ActionButtonData(
+                            action: data.deletionRedirect,
+                            clickAction: Self.closeExpression,
+                            method: .post,
+                            label: Self.yes,
+                            htmlType: .submit,
+                            buttonType: .warning,
+                            hasFullWidth: true,
+                            contentTracker: MatomoContentTracker(
+                                name: "delete-modal",
+                                piece: "button.delete",
                                 target: ""
                             )
                         )

@@ -62,6 +62,8 @@ struct SidebarTests {
         #expect(html.contains(":aria-expanded=\"!$store.sidebar.collapsed\""))
         #expect(html.contains("aria-controls=\"sidebar\""))
         #expect(html.contains("aria-label=\"Collapse or expand sidebar\""))
+        // the icon has the text color of the surface, not the (dark) default color of a button
+        #expect(html.contains("text-on-surface"))
         #expect(html.contains("role=\"tooltip\""))
         #expect(html.contains("x-text=\"tip\""))
         // the sidebar takes its own space instead of overlaying the page
