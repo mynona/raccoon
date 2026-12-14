@@ -11,4 +11,6 @@ public struct StatementStyles {
     .joined(separator: " ")
 
     public static let title: String = CommonStyles.fontWeightSemibold
+    public static let content: String = "space-y-4"
+    public static let contentSpacing: String = "mt-4"
 }

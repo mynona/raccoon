@@ -26,11 +26,11 @@ struct StatementView: TemplateRepresentable {
                     it: "Creare prodotti significativi inizia dal porre le domande giuste."
                 ),
                 content: tr(
-                    "Good answers follow naturally when the problem is understood deeply.",
-                    de: "Gute Antworten ergeben sich von selbst, wenn das Problem tief verstanden ist.",
-                    fr: "De bonnes réponses suivent naturellement quand le problème est bien compris.",
-                    es: "Las buenas respuestas llegan solas cuando se entiende el problema a fondo.",
-                    it: "Le buone risposte arrivano da sole quando il problema è compreso a fondo."
+                    "Good answers follow naturally when the problem is understood deeply.\n\nClear questions help us find useful solutions.",
+                    de: "Gute Antworten ergeben sich von selbst, wenn das Problem tief verstanden ist.\n\nKlare Fragen helfen uns, nützliche Lösungen zu finden.",
+                    fr: "De bonnes réponses suivent naturellement quand le problème est bien compris.\n\nDes questions claires nous aident à trouver des solutions utiles.",
+                    es: "Las buenas respuestas llegan solas cuando se entiende el problema a fondo.\n\nLas preguntas claras nos ayudan a encontrar soluciones útiles.",
+                    it: "Le buone risposte arrivano da sole quando il problema è compreso a fondo.\n\nDomande chiare ci aiutano a trovare soluzioni utili."
                 )
             )
         ),

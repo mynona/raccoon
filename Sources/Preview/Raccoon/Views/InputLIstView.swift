@@ -37,7 +37,8 @@ struct InputListView: TemplateRepresentable {
                 id: "refs",
                 label: LabelData(id: "refs", title: "References"),
                 values: ["https://vapor.codes", "https://swift.org"],
-                validationType: .url
+                validationType: .url,
+                isReorderable: true
             )
         ),
         #previewVariant(

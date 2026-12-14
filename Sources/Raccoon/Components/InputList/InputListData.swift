@@ -89,6 +89,9 @@ public struct InputListData: Sendable {
     /// If present, the helper text will be displayed below the component to guide the user.
     public let helperText: HelperTextData?
 
+    /// Whether entries can be reordered before submitting the form.
+    public let isReorderable: Bool
+
     /// Creates a new `InputListData` configuration.
     ///
     /// - Parameters:
@@ -99,6 +102,7 @@ public struct InputListData: Sendable {
     ///   - maxEntries: Optional maximum number of entries (`nil` = unlimited). A counter is shown when set.
     ///   - errorMessages: Optional error message context displayed below the component.
     ///   - helperText: Optional helper text context displayed below the component.
+    ///   - isReorderable: Enables drag-and-drop and a handle menu for moving entries. Defaults to `false`.
     public init(
         id: String,
         label: LabelData?,
@@ -106,7 +110,8 @@ public struct InputListData: Sendable {
         validationType: ValidationType,
         maxEntries: Int? = nil,
         errorMessages: ErrorMessageData? = nil,
-        helperText: HelperTextData? = nil
+        helperText: HelperTextData? = nil,
+        isReorderable: Bool = false
     ) {
         self.id = id
         self.label = label
@@ -115,5 +120,6 @@ public struct InputListData: Sendable {
         self.maxEntries = maxEntries
         self.errorMessages = errorMessages
         self.helperText = helperText
+        self.isReorderable = isReorderable
     }
 }

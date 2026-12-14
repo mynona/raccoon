@@ -18,6 +18,10 @@ if (!window.__inputListLoaded) {
       newError: '',
       rowErrors: [],
       rowValid: [],
+      rowIds: [],
+      nextRowId: 1,
+      reorderAnnouncement: '',
+      reorderMenuId: null,
       regex: new RegExp(regexPattern),
       defaultMessage: errorMessage,
       // 0 or null: no limit
@@ -43,6 +47,7 @@ if (!window.__inputListLoaded) {
         // Validate every existing row up front so errors show immediately
         this.rowErrors = Array(this.values.length).fill('');
         this.rowValid  = Array(this.values.length).fill(false);
+        this.rowIds = this.values.map(() => this.nextRowId++);
         this.values.forEach((_, index) => this.setValidity(index));
         this.validateNew();
       },
@@ -103,6 +108,7 @@ if (!window.__inputListLoaded) {
           return;
         }
         this.values.push(trimmed);
+        this.rowIds.push(this.nextRowId++);
         this.newValue = '';
         this.newError = '';
         const idx = this.values.length - 1;
@@ -111,22 +117,64 @@ if (!window.__inputListLoaded) {
       },
 
       remove(index) {
+        if (this.reorderMenuId === this.rowIds[index]) this.reorderMenuId = null;
         this.values.splice(index, 1);
         this.rowErrors.splice(index, 1);
         this.rowValid.splice(index, 1);
+        this.rowIds.splice(index, 1);
         this.validateNew();
       },
 
       clearAll() {
+        this.reorderMenuId = null;
         this.values = [];
         this.rowErrors = [];
         this.rowValid = [];
+        this.rowIds = [];
         this.validateNew();
       },
 
       clearInput() {
         this.newValue = '';
         this.newError = '';
+      },
+
+      moveItem(from, to) {
+        if (from < 0 || to < 0 || from >= this.values.length || to >= this.values.length || from === to) return false;
+        for (const items of [this.values, this.rowIds, this.rowErrors, this.rowValid]) {
+          items.splice(to, 0, items.splice(from, 1)[0]);
+        }
+        this.reorderAnnouncement = text(
+          'simpletable.moved',
+          'Moved ' + this.values[to] + ' to position ' + (to + 1) + '.',
+          { key: this.values[to], position: to + 1 }
+        );
+        return true;
+      },
+
+      moveBy(index, direction, event) {
+        const target = index + direction;
+        const handle = event.currentTarget.closest('td').querySelector('[data-reorder-handle]');
+        if (this.moveItem(index, target)) {
+          this.reorderMenuId = null;
+          this.$nextTick(() => handle.focus());
+        }
+      },
+
+      toggleReorderMenu(index) {
+        const id = this.rowIds[index];
+        this.reorderMenuId = this.reorderMenuId === id ? null : id;
+      },
+
+      closeReorderMenu(index, event) {
+        if (this.reorderMenuId !== this.rowIds[index]) return;
+        if (event) event.currentTarget.querySelector('[data-reorder-handle]').focus();
+        this.reorderMenuId = null;
+      },
+
+      sortItem(id, position) {
+        this.reorderMenuId = null;
+        this.moveItem(this.rowIds.indexOf(id), position);
       }
     }));
   });

@@ -11,8 +11,8 @@ private func renderHTML(_ elements: [any Element]) -> String {
 @Suite("Statement")
 struct StatementTests {
 
-    @Test("title and text are one paragraph with the classes of the about page")
-    func rendersOneParagraph() {
+    @Test("title and text render as separate paragraphs")
+    func rendersSeparateParagraphs() {
         let html = renderHTML(
             Statement(
                 StatementData(
@@ -22,20 +22,21 @@ struct StatementTests {
                 )
             ).render()
         )
-        #expect(html.components(separatedBy: "<p").count - 1 == 1)
+        #expect(html.components(separatedBy: "<p").count - 1 == 2)
         #expect(html.contains("id=\"building\""))
         #expect(html.contains("font-serif"))
         #expect(html.contains("text-2xl md:text-3xl lg:text-4xl print:text-lg"))
-        #expect(html.contains("font-semibold\">Building meaningful products.</span> Good answers follow."))
+        #expect(html.contains("font-semibold\">Building meaningful products.</p>"))
+        #expect(html.contains("<p>Good answers follow.</p>"))
     }
 
-    @Test("the text is inline markdown without its own paragraph")
-    func rendersInlineMarkdown() {
+    @Test("markdown paragraphs remain separate")
+    func rendersMarkdownParagraphs() {
         let html = renderHTML(
-            Statement(StatementData(title: "T", content: "A **strong** word")).render()
+            Statement(StatementData(title: "T", content: "A **strong** word\n\nAnother paragraph.")).render()
         )
         #expect(html.contains("<strong>strong</strong>"))
-        #expect(html.components(separatedBy: "<p").count - 1 == 1)
+        #expect(html.components(separatedBy: "<p").count - 1 == 3)
     }
 
     @Test("the title is plain text: markup is escaped")
@@ -53,5 +54,12 @@ struct StatementTests {
         let html = renderHTML(Statement(StatementData()).render())
         #expect(html.contains("<p"))
         #expect(!html.contains("<span"))
+    }
+
+    @Test("text without a title has no title spacing")
+    func textWithoutTitle() {
+        let html = renderHTML(Statement(StatementData(content: "Text")).render())
+        #expect(html.contains("<p>Text</p>"))
+        #expect(!html.contains("mt-4"))
     }
 }

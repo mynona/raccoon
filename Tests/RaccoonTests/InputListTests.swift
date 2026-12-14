@@ -11,6 +11,39 @@ private func renderHTML(_ elements: [any Element]) -> String {
 @Suite("InputList")
 struct InputListTests {
 
+    @Test("reordering is opt-in and keeps form fields keyed to rows")
+    func reorderingIsOptIn() {
+        let plain = renderHTML(InputList(InputListData(
+            id: "items", label: nil, values: ["a", "b"], validationType: .email
+        )).render())
+        let reorderable = renderHTML(InputList(InputListData(
+            id: "items", label: nil, values: ["a", "b"], validationType: .email,
+            isReorderable: true
+        )).render())
+        #expect(!plain.contains("x-sort"))
+        #expect(!plain.contains("data-reorder-handle"))
+        #expect(reorderable.contains("x-sort=\"sortItem\""))
+        #expect(reorderable.contains("x-sort:item=\"rowIds[index]\""))
+        #expect(reorderable.contains(":key=\"rowIds[index]\""))
+        #expect(reorderable.contains("moveBy(index, -1, $event)"))
+        #expect(reorderable.contains("moveBy(index, 1, $event)"))
+        #expect(reorderable.contains("data-reorder-handle"))
+        #expect(reorderable.contains("toggleReorderMenu(index)"))
+        #expect(reorderable.contains("reorderMenuId === rowIds[index]"))
+        #expect(reorderable.contains("x-show=\"index > 0\""))
+        #expect(reorderable.contains("x-show=\"index < values.length - 1\""))
+        #expect(reorderable.contains("x-show=\"values.length > 1\""))
+        #expect(reorderable.contains("role=\"status\""))
+        #expect(reorderable.contains("name=\"items[]\""))
+        let german = I18n.render(language: "de") {
+            renderHTML(InputList(InputListData(
+                id: "items", label: nil, values: [], validationType: .email,
+                isReorderable: true
+            )).render())
+        }
+        #expect(german.contains("Wert nach oben verschieben"))
+    }
+
     @Test("renders input element")
     func rendersInputElement() async throws {
 

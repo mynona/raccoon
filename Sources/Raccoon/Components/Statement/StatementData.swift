@@ -1,4 +1,4 @@
-/// Configuration data for the `Statement` component: a large statement with a bold title and a text that continues it.
+/// Configuration data for the `Statement` component: a large statement with a bold title and separate text.
 public struct StatementData: Sendable {
 
     // MARK: - 1. Identity & Alpine Bindings
@@ -14,8 +14,8 @@ public struct StatementData: Sendable {
     ///
     /// - Parameters:
     ///   - id: Optional DOM id of the statement, for example as the target of a link in a table of contents.
-    ///   - title: Optional bold start of the statement. It is shown as plain text.
-    ///   - content: Optional markdown text that continues the title in the same paragraph.
+    ///   - title: Optional bold paragraph. It is shown as plain text.
+    ///   - content: Optional markdown text shown separately below the title.
     public init(
         // 1. Identity & Alpine Bindings
         id: String? = nil,

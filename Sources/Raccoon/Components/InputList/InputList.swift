@@ -63,6 +63,10 @@ public struct InputList: TemplateRepresentable {
         "Enter new value"
     )
     private static let value = LocalizedText("inputlist.value", "Value")
+    private static let reorderValue = LocalizedText("inputlist.reorderValue", "Reorder value")
+    private static let moveUp = LocalizedText("inputlist.moveUp", "Move value up")
+    private static let moveDown = LocalizedText("inputlist.moveDown", "Move value down")
+    private static let moved = LocalizedText("simpletable.moved", "Moved {{key}} to position {{position}}.")
 
     private func jsonInitialValues() -> String {
         guard let values = data.values else { return "[]" }
@@ -94,6 +98,17 @@ public struct InputList: TemplateRepresentable {
             )
         )
         .render()
+    }
+
+    @Builder<Element>
+    func showMoveButton(up: Bool) -> [Element] {
+        Button((up ? Self.moveUp : Self.moveDown).resolved)
+        .type(.button)
+        .localized(up ? Self.moveUp : Self.moveDown)
+        .class(styles.moveButton)
+        .setAttribute(name: "data-move", value: up ? "up" : "down")
+        .setAttribute(name: "x-show", value: up ? "index > 0" : "index < values.length - 1")
+        .setAttribute(name: "@click", value: up ? "moveBy(index, -1, $event)" : "moveBy(index, 1, $event)")
     }
 
     @Builder<Element>
@@ -373,8 +388,40 @@ public struct InputList: TemplateRepresentable {
                         Td { showRowInput() }
                             .class("py-4 px-3 py-2 w-full")
 
-                        Td { showDeleteButton() }
-                            .class("py-4 px-3 py-2 w-full flex items-start")
+                        Td {
+                            if data.isReorderable {
+                                Div {
+                                    Div {
+                                        Button { Svg.icon(.grip_vertical) }
+                                            .type(.button)
+                                            .class(styles.dragHandle)
+                                            .flagAttribute("x-sort:handle")
+                                            .flagAttribute("data-reorder-handle")
+                                            .localized(.ariaLabel, Self.reorderValue)
+                                            .setAttribute(name: "x-show", value: "values.length > 1")
+                                            .setAttribute(name: ":aria-expanded", value: "reorderMenuId === rowIds[index]")
+                                            .setAttribute(name: "@click", value: "toggleReorderMenu(index)")
+                                        showDeleteButton()
+                                    }
+                                    .class(styles.rowActions)
+                                    Div {
+                                        showMoveButton(up: true)
+                                        showMoveButton(up: false)
+                                    }
+                                    .class(styles.reorderMenu)
+                                    .setAttribute(name: "x-show", value: "reorderMenuId === rowIds[index]")
+                                    .setAttribute(name: "style", value: "display: none")
+                                }
+                                .setAttribute(name: "@click.outside", value: "closeReorderMenu(index)")
+                                .setAttribute(name: "@keydown.escape.stop.prevent", value: "closeReorderMenu(index, $event)")
+                            } else {
+                                showDeleteButton()
+                            }
+                        }
+                        .class("py-4 px-3 py-2 w-full flex items-start")
+                    }
+                    .if(data.isReorderable) {
+                        $0.setAttribute(name: "x-sort:item", value: "rowIds[index]")
                     }
                 }
                 .setAttribute(
@@ -383,22 +430,22 @@ public struct InputList: TemplateRepresentable {
                 )
                 .setAttribute(
                     name: ":key",
-                    value: "index"
+                    value: data.isReorderable ? "rowIds[index]" : "index"
                 )
 
-                // New value row
-                Tr {
-                    Td {}.class("py-4 px-3 py-2 align-top w-px")
-
-                    Td { showAddInput() }
-                        .class("py-4 px-3 py-2 w-full")
-
-                    Td { showAddButton() }
-                        .class("py-4 px-3 py-2 w-full flex items-start")
+                if !data.isReorderable {
+                    showNewRow()
                 }
+            }
+            .if(data.isReorderable) {
+                $0.setAttribute(name: "x-sort", value: "sortItem")
             }
             .addClass("divide-y")
             .addClass(styles.divideColorDefault)
+
+            if data.isReorderable {
+                Tbody { showNewRow() }
+            }
         }
         .class("min-w-full table-auto mt-4")
         .addClass("divide-y")
@@ -406,10 +453,24 @@ public struct InputList: TemplateRepresentable {
     }
 
     @Builder<Element>
+    func showNewRow() -> [Element] {
+        Tr {
+            Td {}.class("py-4 px-3 py-2 align-top w-px")
+
+            Td { showAddInput() }
+                .class("py-4 px-3 py-2 w-full")
+
+            Td { showAddButton() }
+                .class("py-4 px-3 py-2 w-full flex items-start")
+        }
+    }
+
+    @Builder<Element>
     public func render() -> [Element] {
         DebugComment("Input list")
         let _ = Self.recordScriptTexts()
         let _ = hasLimit ? Self.limitScriptText.recordUse() : ()
+        let _ = data.isReorderable ? Self.moved.recordUse() : ()
         Script()
             .src("/js/raccoon-input-list.js")
             .setAttribute(
@@ -436,6 +497,12 @@ public struct InputList: TemplateRepresentable {
                 }
 
                 showTable()
+                if data.isReorderable {
+                    Span {}
+                        .setAttribute(name: "role", value: "status")
+                        .setAttribute(name: "x-text", value: "reorderAnnouncement")
+                        .class("sr-only")
+                }
 
                 // Hidden inputs for form submission
                 Template {
@@ -449,11 +516,11 @@ public struct InputList: TemplateRepresentable {
                 }
                 .setAttribute(
                     name: "x-for",
-                    value: "value in values"
+                    value: data.isReorderable ? "(value, index) in values" : "value in values"
                 )
                 .setAttribute(
                     name: ":key",
-                    value: "value"
+                    value: data.isReorderable ? "rowIds[index]" : "value"
                 )
             }
         }
