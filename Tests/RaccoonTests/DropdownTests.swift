@@ -157,24 +157,6 @@ struct DropdownTests {
         #expect(!html.contains("<button"))
     }
 
-    @Test("renders info state with read-only summary display")
-    func rendersInfoState() async throws {
-        let data = DropdownData(
-            id: "info_field",
-            label: LabelData(id: "info_field", title: "Read Only Field"),
-            value: "beta",
-            options: sampleOptions,
-            state: .info
-        )
-        let html = renderHTML(Dropdown(data).render())
-
-        #expect(html.contains("Read Only Field"))
-        #expect(html.contains("Option Beta"))
-        #expect(
-            !html.contains("<button type=\"button\" id=\"info_field-trigger\"")
-        )
-    }
-
     // MARK: localization
 
     @Test(

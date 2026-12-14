@@ -255,48 +255,6 @@ struct DropdownView: TemplateRepresentable {
                 state: .disabled
             )
         ),
-        #previewVariant(
-            tr(
-                "Read-Only Info State",
-                [
-                    "de": "Schreibgeschützter Info-Zustand",
-                    "fr": "État d'information en lecture seule",
-                    "es": "Estado informativo de solo lectura",
-                    "it": "Stato informativo di sola lettura",
-                    "pt": "Estado de informação somente leitura",
-                    "nl": "Alleen-lezen informatiestatus",
-                    "da": "Skrivebeskyttet informationstilstand",
-                    "sv": "Skrivskyddat informationstillstånd",
-                    "nb": "Skrivebeskyttet informasjonstilstand",
-                    "fi": "Vain luku -tietotila",
-                    "is": "Skrifvarin upplýsingastaða",
-                    "el": "Κατάσταση πληροφοριών μόνο για ανάγνωση",
-                    "tr": "Salt okunur bilgi durumu",
-                    "hu": "Csak olvasható információs állapot",
-                    "hr": "Samo za čitanje stanje informacija",
-                    "pl": "Stan informacyjny tylko do odczytu",
-                    "sk": "Stav informácií len na čítanie",
-                    "cs": "Stav informací pouze pro čtení",
-                    "lb": "Schreifgeschützte Info-Zoustand",
-                ]
-            ),
-            DropdownData(
-                id: "info_dropdown",
-                label: LabelData(
-                    id: "info_dropdown",
-                    title: tr(
-                        "Published Category",
-                        de: "Veröffentlichte Kategorie",
-                        fr: "Catégorie publiée",
-                        es: "Categoría publicada",
-                        it: "Categoria pubblicata"
-                    )
-                ),
-                value: "culture",
-                options: sampleOptions,
-                state: .info
-            )
-        ),
     ]
 
     func makeHtml(ctx: DropdownData) -> String {

@@ -200,4 +200,12 @@ struct SidebarTests {
         #expect(!html.contains("=>"))
         #expect(!html.contains("`"))
     }
+
+    @Test("selected item uses overlay-hover background whether expanded or collapsed")
+    func selectedItemBackground() {
+        let html = renderHTML(Sidebar(data).render())
+
+        #expect(html.contains(SidebarStyles.itemSelected))
+        #expect(html.contains("bg-overlay-hover"))
+    }
 }

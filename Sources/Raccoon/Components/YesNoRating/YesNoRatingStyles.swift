@@ -19,7 +19,7 @@ public struct YesNoRatingStyles {
     .joined(separator: " ")
 
     public static let headerRow =
-        "flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 w-full"
+        "flex flex-col sm:flex-row sm:flex-nowrap items-center justify-center sm:justify-between gap-4 w-full"
     public static let followUpContainer = "w-full mt-4"
     public static let optionsList = "space-y-2 mb-4"
     public static let textareaContainer = "w-full mb-4"
@@ -28,7 +28,7 @@ public struct YesNoRatingStyles {
     // MARK: - Typography & Headers
 
     public static let question: String = [
-        "text-left",
+        "text-center sm:text-left",
         CommonStyles.textSizeBase,
         "sm:text-lg",
         CommonStyles.fontWeightSemibold,
@@ -41,7 +41,13 @@ public struct YesNoRatingStyles {
 
     // MARK: - Yes / No Buttons
 
-    public static let yesNoButtonsGroup = "flex items-center gap-4 shrink-0"
+    public static let yesNoButtonsGroup: String = [
+        "flex flex-col mobile-sm:flex-row flex-wrap",
+        "items-center justify-center",
+        "gap-3 sm:gap-4",
+        "shrink-0",
+    ]
+    .joined(separator: " ")
     public static let yesNoButtonContent =
         "flex items-center justify-center gap-2"
     public static let yesNoButton: String = ActionButtonStyles.secondaryButton

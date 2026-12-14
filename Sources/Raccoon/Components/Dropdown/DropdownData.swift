@@ -44,7 +44,7 @@ public struct DropdownData: Sendable {
 
     // MARK: - 5. Presentation & State
 
-    /// State of the component (e.g. enabled, disabled, hidden, info).
+    /// State of the component (e.g. enabled, disabled, hidden).
     public let state: ComponentState
 
     /// Optional background color for the dropdown container.
@@ -66,7 +66,7 @@ public struct DropdownData: Sendable {
     ///   - options: List of selectable options.
     ///   - errorMessages: Error messages to display below the dropdown.
     ///   - helperText: Helper text to display below the dropdown.
-    ///   - state: State of the component (enabled, disabled, hidden, info).
+    ///   - state: State of the component (enabled, disabled, hidden).
     ///   - backgroundColor: Optional background color for the dropdown container.
     ///   - icon: Optional icon rendered in front of the trigger text.
     public init(

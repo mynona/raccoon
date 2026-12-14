@@ -38,10 +38,7 @@ public struct ByMeACoffee: TemplateRepresentable {
                 name: "rel",
                 value: "noopener noreferrer"
             )
-            .class(styles.cornerRadiusMedium)
-            .addClass(styles.focusReset)
-            .addClass(styles.focusDefault)
-            .addClass(styles.hoverDefault)
+            .class(styles.link)
             .localized(.ariaLabel, bmc)
             // Matomo
             .flagAttribute("data-track-content")
@@ -59,7 +56,7 @@ public struct ByMeACoffee: TemplateRepresentable {
             )
 
         }
-        .class("flex flex-initial")
+        .class(styles.container)
 
     }
 

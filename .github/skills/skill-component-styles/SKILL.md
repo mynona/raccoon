@@ -42,6 +42,12 @@ In Raccoon, styling is decoupled from markup and component logic. All Tailwind u
    - `SearchFieldStyles`: Reused by standalone search and composite components containing search bars.
    - Any component requiring button, input, or search styling delegates to or references these style structs in its own `*Styles.swift` or via secondary `typealias`.
 
+5. **Minimum Interactive Clearance Gap (No Overlapping Focus and Hover Rings)**:
+   - Adjacent interactive elements (buttons, links, icon buttons, pagination items, steppers, shortcuts) placed next to each other horizontally or vertically **must have a minimum gap of at least `gap-3` (12px / 0.75rem)**.
+   - **Why**: Raccoon's standard `focusDefault` uses `focus-within:ring-2 focus-within:ring-offset-4` and `hoverDefault` uses `hover:ring-2 hover:ring-offset-4`. The ring expands 6px outward on every side (4px offset + 2px ring). Two adjacent elements therefore expand 6px + 6px = 12px into the space between them. Any gap smaller than 12px (e.g. `gap-1`, `gap-2`, `space-x-1`, `space-x-2`, `space-y-1.5`) causes adjacent focus and hover rings to collide and overlap.
+   - **Mechanism**: Always delegate to `CommonStyles.gapInteractive` (`gap-3`) or `CommonStyles.gapInteractiveRem` (`0.75rem`) in `*Styles.swift` (e.g. `PaginationStyles.listGap`, `DatePickerStyles.steppersGap`, `DatePickerStyles.shortcutsGridGap`).
+   - Never use legacy `space-x-*` / `space-y-*` margin hacks for lists of interactive buttons, as hidden children break margin calculations and zero-specificity `:where()` selectors risk margin collapse. Always use flexbox/grid `gap`.
+
 ---
 
 ## 2. CommonStyles vs ComponentStyles Responsibilities
@@ -57,6 +63,7 @@ In Raccoon, styling is decoupled from markup and component logic. All Tailwind u
   - Backgrounds: `backgroundTransparent`, `backgroundLight`, `backgroundDark`, `backgroundBrand`, `backdropColor`
   - Resets: `focusReset`, `inputReset`, `proseReset`
   - Focus and hover rings: `focusDefault`, `focusInverted`, `focusError`, `focusDefaultCheckbox`, `hoverDefault`, `hoverInverted`, `hoverError`, `hoverDefaultCheckbox`
+  - Interactive clearance gap: `gapInteractive` (`gap-3`), `gapInteractiveRem` (`0.75rem`)
   - Base button primitives: `buttonTextColorPrimary`, `buttonBackgroundColorPrimary`, `buttonBorderPrimary`, `buttonPaddingPrimary`, etc.
 - **Multi-mode requirement**: Every color token in `CommonStyles` declares light mode, dark mode (`dark:`), and print mode (`print:`) together so consumers never style modes in isolation.
 - **Naming convention**: `<property><Variant/State>` (e.g. `textColorError`, `borderColorSuccess`, `hoverDefault`).
@@ -263,3 +270,4 @@ When reviewing or writing component and template styling:
 - [ ] Are compound styles defined in `*Styles.swift` (via array `.joined(separator: " ")`) instead of chaining multiple `.addClass(...)` calls in the template markup?
 - [ ] Are color definitions inclusive of light, `dark:`, and `print:` modes?
 - [ ] If buttons, inputs, or search bars are present, are `ActionButtonStyles`, `InputStyles`, or `SearchFieldStyles` properly reused or delegated?
+- [ ] Do adjacent buttons, steppers, or pagination links have a minimum gap of at least 3 (`gap-3` / 12px / `CommonStyles.gapInteractive`) to prevent focus and hover rings from overlapping?

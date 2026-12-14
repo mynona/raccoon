@@ -319,6 +319,14 @@ struct PaginationTests {
         )
     }
 
+    @Test("renders interactive clearance gap on list to avoid focus and hover ring overlaps")
+    func rendersInteractiveListGap() async throws {
+        let data = PaginationData(pages: pages, hrefBase: "/stories")
+        let html = renderHTML(Pagination(data).render())
+        #expect(html.contains("flex flex-row items-center gap-3"))
+        #expect(!html.contains("space-x-2"))
+    }
+
     @Test(
         "truncates table of content text with truncate max-w-xs md:max-w-none md:text-clip"
     )

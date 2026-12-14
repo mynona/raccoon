@@ -225,7 +225,8 @@ public struct Pagination: TemplateRepresentable {
 
                     }
                     .localized(.ariaLabel, Self.story)
-                    .class("flex flex-row space-x-2 items-center")
+                    .class("flex flex-row items-center")
+                    .addClass(styles.listGap)
 
                 }
                 .class(

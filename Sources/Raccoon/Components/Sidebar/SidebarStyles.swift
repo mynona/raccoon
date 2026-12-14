@@ -122,9 +122,11 @@ public struct SidebarStyles {
     public static let itemDefault: String = "text-on-surface border-outline"
 
     public static let itemSelected: String = [
+        "-mt-px border-t",
         CommonStyles.textColorSuccess,
         CommonStyles.borderColorTheme,
         CommonStyles.fontWeightSemibold,
+        "bg-overlay-hover",
     ]
     .joined(separator: " ")
 

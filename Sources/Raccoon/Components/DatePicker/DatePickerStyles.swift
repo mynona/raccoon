@@ -44,6 +44,11 @@ public struct DatePickerStyles {
     public static let successBorder: String = CommonStyles.borderColorSuccess
     public static let regularBorder: String = CommonStyles.borderColorDefault
 
+    // MARK: - Interactive Focus/Hover Clearance Gap
+    public static let steppersGap: String = CommonStyles.gapInteractive
+    public static let shortcutsGridGap: String = CommonStyles.gapInteractive
+    public static let shortcutsGridGapRem: String = CommonStyles.gapInteractiveRem
+
     // MARK: - Pill Input Bar & Steppers
     public static let pillContainer: String = [
         "flex items-center justify-between gap-2 w-full py-1 transition"

@@ -76,10 +76,6 @@ public struct DropdownStyles {
     // MARK: - Active Checkmark Icon
     public static let activeIcon: String = SimpleMenuStyles.activeIcon
 
-    // MARK: - Info Display
-    public static let infoBorder: String = SingleSelectStyles.infoBorder
-    public static let infoTextColor: String = SingleSelectStyles.infoTextColor
-
     // MARK: - Interaction States
     public static let hoverDefault: String = CommonStyles.hoverDefault
     public static let focusDefault: String = CommonStyles.focusDefault

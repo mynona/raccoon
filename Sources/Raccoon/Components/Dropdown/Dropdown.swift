@@ -72,24 +72,6 @@ public struct Dropdown: TemplateRepresentable {
     }
 
     @Builder<Element>
-    private func showInfo() -> [Element] {
-        Div {
-            if let label = data.label {
-                Label(label).render()
-                Input()
-                    .type(.hidden)
-                    .id(data.id)
-                    .name(data.name ?? data.id)
-                    .value(data.value ?? "")
-            }
-            P(initialTitle.resolved).localized(initialTitle)
-        }
-        .class("pb-1.5 pt-2.5")
-        .addClass(styles.infoBorder)
-        .addClass(styles.infoTextColor)
-    }
-
-    @Builder<Element>
     private func showDisabled() -> [Element] {
         Div {
             if let label = data.label {
@@ -325,12 +307,10 @@ public struct Dropdown: TemplateRepresentable {
         switch data.state {
         case .enabled:
             showEnabled()
-        case .disabled:
+        case .disabled, .info:
             showDisabled()
         case .hidden:
             showHidden()
-        case .info:
-            showInfo()
         }
     }
 }

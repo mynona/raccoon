@@ -589,4 +589,14 @@ struct DatePickerTests {
         #expect(german.contains(">Gestern</span>"))
         #expect(german.contains(">Diese Woche</span>"))
     }
+
+    @Test("renders interactive clearance gaps on steppers and shortcuts to avoid focus/hover overlaps")
+    func rendersInteractiveClearanceGaps() {
+        let ctx = makeData(label: LabelData(id: "d", title: "Date"))
+        let html = renderHTML(DatePicker(ctx).render())
+        #expect(html.contains("flex shrink-0 items-center gap-3"))
+        #expect(html.contains("gap: 0.75rem !important;"))
+        #expect(html.contains("datepicker-responsive-grid flex flex-col gap-3"))
+        #expect(!html.contains("space-y-1.5"))
+    }
 }

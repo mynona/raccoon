@@ -241,4 +241,18 @@ struct YesNoRatingTests {
         #expect(!html.contains("max-w-md"))
         #expect(!html.contains("max-w-lg"))
     }
+
+    @Test("renders responsive centering styles for narrow screens")
+    func rendersResponsiveCenteringStyles() async throws {
+        let html = renderHTML(
+            YesNoRating(
+                YesNoRatingData(id: "uuid-responsive", url: "/api/feedback")
+            )
+            .render()
+        )
+        #expect(html.contains("flex-col sm:flex-row"))
+        #expect(html.contains("justify-center sm:justify-between"))
+        #expect(html.contains("text-center sm:text-left"))
+        #expect(html.contains("flex-col mobile-sm:flex-row"))
+    }
 }

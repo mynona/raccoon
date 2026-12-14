@@ -100,6 +100,19 @@ struct ByMeACoffeeTests {
         #expect(html.contains("flex-initial"))
     }
 
+    @Test("renders responsive centering container classes")
+    func rendersResponsiveCenteringContainer() async throws {
+        let data = ByMeACoffeeData(
+            dataSlug: "creator",
+            imageSrc: "/images/bmc-yellow.png",
+            imageHeight: 60,
+            imageWidth: 210
+        )
+        let html = renderHTML(ByMeACoffee(data).render())
+        #expect(html.contains("justify-center sm:justify-start"))
+        #expect(html.contains("w-full"))
+    }
+
     // MARK: localization
 
     @Test("the aria-label is built in and translated")

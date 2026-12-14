@@ -129,6 +129,12 @@ public struct CommonStyles {
     public static let focusError: String =
         "focus:outline-none focus-within:ring-2 focus-within:ring-offset-4 ring-offset-white dark:ring-offset-black focus-within:ring-error focus-within:rounded-md"
 
+    // MARK: focus/hover clearance
+    /// Minimum gap (12px / 0.75rem) between adjacent interactive elements using default
+    /// focusDefault / hoverDefault rings (ring-offset-4 + ring-2 = 6px each side) to avoid overlaps.
+    public static let gapInteractive: String = "gap-3"
+    public static let gapInteractiveRem: String = "0.75rem"
+
     // MARK: button
 
     // Button primary

@@ -442,7 +442,8 @@ public struct DatePicker: TemplateRepresentable {
                         .class(styles.shortcutButton)
                     }
                     .id("\(data.id)-grid")
-                    .class("datepicker-responsive-grid space-y-1.5")
+                    .class("datepicker-responsive-grid flex flex-col")
+                    .addClass(styles.shortcutsGridGap)
                 }
                 else {
                     Div {
@@ -507,7 +508,8 @@ public struct DatePicker: TemplateRepresentable {
                         .class(styles.shortcutButton)
                     }
                     .id("\(data.id)-grid")
-                    .class("datepicker-responsive-grid space-y-1.5")
+                    .class("datepicker-responsive-grid flex flex-col")
+                    .addClass(styles.shortcutsGridGap)
                 }
             }
         }
@@ -626,7 +628,8 @@ public struct DatePicker: TemplateRepresentable {
                     .localized(.ariaLabel, Self.nextMonth)
                 }
             }
-            .class("flex items-center space-x-1")
+            .class("flex items-center")
+            .addClass(styles.steppersGap)
         }
         .class("flex justify-between items-center mb-3")
 
@@ -1147,12 +1150,12 @@ public struct DatePicker: TemplateRepresentable {
                 @media (min-width: 1025px) {
                   #\(data.id)-popup { flex-direction: row !important; }
                   #\(data.id)-sidebar { width: auto !important; min-width: fit-content !important; border-bottom-width: 0 !important; border-right-width: 1px !important; }
-                  #\(data.id)-grid { display: flex !important; flex-direction: column !important; }
+                  #\(data.id)-grid { display: flex !important; flex-direction: column !important; gap: \(styles.shortcutsGridGapRem) !important; }
                 }
                 @media (max-width: 1024px) {
                   #\(data.id)-popup { flex-direction: column !important; width: 100% !important; max-width: calc(100vw - 2rem) !important; }
                   #\(data.id)-sidebar { width: 100% !important; border-bottom-width: 1px !important; border-right-width: 0 !important; }
-                  #\(data.id)-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.375rem !important; }
+                  #\(data.id)-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: \(styles.shortcutsGridGapRem) !important; }
                 }
                 @media (min-width: 769px) {
                   #\(data.id)-calendars { flex-direction: row !important; }
@@ -1171,12 +1174,12 @@ public struct DatePicker: TemplateRepresentable {
                 @media (min-width: 769px) {
                   #\(data.id)-popup { flex-direction: row !important; }
                   #\(data.id)-sidebar { width: auto !important; min-width: fit-content !important; border-bottom-width: 0 !important; border-right-width: 1px !important; }
-                  #\(data.id)-grid { display: flex !important; flex-direction: column !important; }
+                  #\(data.id)-grid { display: flex !important; flex-direction: column !important; gap: \(styles.shortcutsGridGapRem) !important; }
                 }
                 @media (max-width: 768px) {
                   #\(data.id)-popup { flex-direction: column !important; width: 100% !important; max-width: calc(100vw - 2rem) !important; }
                   #\(data.id)-sidebar { width: 100% !important; border-bottom-width: 1px !important; border-right-width: 0 !important; }
-                  #\(data.id)-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.375rem !important; }
+                  #\(data.id)-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: \(styles.shortcutsGridGapRem) !important; }
                 }
                 """
             )
@@ -1302,7 +1305,8 @@ public struct DatePicker: TemplateRepresentable {
                                     .localized(.ariaLabel, Self.nextMonth)
                                     .class(styles.stepperButton)
                                 }
-                                .class("flex shrink-0 items-center gap-1")
+                                .class("flex shrink-0 items-center")
+                                .addClass(styles.steppersGap)
                             }
                         }
                         .class(styles.pillContainer)

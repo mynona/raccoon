@@ -17,4 +17,7 @@ public struct PaginationStyles {
     // MARK: cursor
     public static let cursorNotAllowed = CommonStyles.cursorNotAllowed
 
+    // MARK: list gap
+    public static let listGap = CommonStyles.gapInteractive
+
 }
