@@ -77,6 +77,10 @@ public struct InputListData: Sendable {
         validationType.errorMessage
     }
 
+    /// Optional maximum number of entries. `nil` (default) means unlimited. When the maximum is reached the
+    /// add button and the new-value input are disabled; initial values above the maximum are kept and flagged.
+    public let maxEntries: Int?
+
     /// Optional error message context.
     /// If present, the error message will be displayed below the component.
     public let errorMessages: ErrorMessageData?
@@ -92,6 +96,7 @@ public struct InputListData: Sendable {
     ///   - label: An optional label context for rendering a label.
     ///   - values: Optional initial values for the list.
     ///   - validationType: The validation type to apply.
+    ///   - maxEntries: Optional maximum number of entries (`nil` = unlimited). A counter is shown when set.
     ///   - errorMessages: Optional error message context displayed below the component.
     ///   - helperText: Optional helper text context displayed below the component.
     public init(
@@ -99,6 +104,7 @@ public struct InputListData: Sendable {
         label: LabelData?,
         values: [String]?,
         validationType: ValidationType,
+        maxEntries: Int? = nil,
         errorMessages: ErrorMessageData? = nil,
         helperText: HelperTextData? = nil
     ) {
@@ -106,6 +112,7 @@ public struct InputListData: Sendable {
         self.label = label
         self.values = values
         self.validationType = validationType
+        self.maxEntries = maxEntries
         self.errorMessages = errorMessages
         self.helperText = helperText
     }

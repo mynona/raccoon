@@ -73,7 +73,7 @@ public enum PreviewNavigation {
         "YesNoRating": .hand_thumbs_up,
         // Data display
         "Avatar": .person_fill, "Badge": .hash, "DataTable": .table,
-        "Definition": .book, "Pill": .capsule, "SimpleTable": .grid_3x3,
+        "Definition": .book, "EntryList": .list_ul, "Pill": .capsule, "SimpleTable": .grid_3x3,
         // Content
         "Accordion": .plus_lg, "AudioPlayer": .play,
         "Carousel": .images, "CodeBlock": .code_square,
@@ -81,7 +81,7 @@ public enum PreviewNavigation {
         "Icons": .emoji_smile, "KeyboardKey": .command,
         "KeyTakeaways": .lightbulb, "Logo": .hexagon,
         "MarkdownBlock": .markdown, "Mermaid": .diagram_3, "Quote": .quote,
-        "References": .journal_text,
+        "References": .journal_text, "Statement": .chat_square_text,
         // Settings
         "DarkLightModeToggle": .moon, "LanguageSwitcher": .globe,
         "Spacer": .distribute_vertical, "ThemeSwitcher": .palette2,
@@ -309,6 +309,10 @@ public enum PreviewNavigation {
                             url: "/preview/definition"
                         ),
                         PreviewNavItem(
+                            title: "EntryList",
+                            url: "/preview/entry-list"
+                        ),
+                        PreviewNavItem(
                             title: "Pill",
                             url: "/preview/pill"
                         ),
@@ -367,6 +371,10 @@ public enum PreviewNavigation {
                         PreviewNavItem(
                             title: "References",
                             url: "/preview/references"
+                        ),
+                        PreviewNavItem(
+                            title: "Statement",
+                            url: "/preview/statement"
                         ),
                     ]
                 ),

@@ -246,6 +246,15 @@ public struct ActionButton: TemplateRepresentable {
                 }
                 return $0
             }
+            .if(data.bindDisabled != nil) {
+                if let bindDisabled = data.bindDisabled {
+                    return
+                        $0
+                        .setAttribute(name: ":disabled", value: bindDisabled)
+                        .setAttribute(name: ":aria-disabled", value: bindDisabled)
+                }
+                return $0
+            }
             .class("flex items-center justify-center")
             .if(data.hasFullWidth) {
                 $0.addClass("w-full")

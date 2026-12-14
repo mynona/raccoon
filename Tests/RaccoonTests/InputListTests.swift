@@ -322,5 +322,64 @@ struct InputListTests {
                 "\"errDuplicate\":\"Dieser Wert ist bereits vorhanden.\""
             )
         )
+        #expect(!html.contains("errMax"))
+    }
+
+    @Test("a list without a maximum renders without any limit binding")
+    func unlimitedListHasNoLimitBindings() {
+        let html = renderHTML(
+            InputList(
+                InputListData(
+                    id: "k",
+                    label: nil,
+                    values: ["https://swift.org"],
+                    validationType: .url
+                )
+            ).render()
+        )
+        for marker in ["isFull", "hasMax", "counterText", ":disabled", ":aria-disabled", "opacity-50"] {
+            #expect(!html.contains(marker), "\(marker)")
+        }
+        #expect(html.contains("inputListForm(["))
+        #expect(!html.contains("\", 0)"))
+    }
+
+    @Test("a list with a maximum passes it to the script and shows the counter")
+    func limitedListBindsTheLimit() {
+        let html = renderHTML(
+            InputList(
+                InputListData(
+                    id: "entries",
+                    label: nil,
+                    values: ["a", "b", "c"],
+                    validationType: .custom(
+                        pattern: "^.{1,200}$",
+                        message: "1 to 200 characters"
+                    ),
+                    maxEntries: 3
+                )
+            ).render()
+        )
+        #expect(html.contains(", 3)"))
+        #expect(html.contains("counterText"))
+        #expect(html.contains(":disabled=\"isFull\""))
+        #expect(html.contains(":aria-disabled=\"isFull\""))
+        #expect(html.contains("name=\"entries[]\""))
+    }
+
+    @Test("the limit message of raccoon-input-list.js lands in the dictionary only for limited lists")
+    func limitMessageIsRegistered() {
+        let data = InputListData(
+            id: "list",
+            label: nil,
+            values: [],
+            validationType: .url,
+            maxEntries: 5
+        )
+        let html = I18n.render(language: "de", collectsUsedKeys: true) {
+            _ = renderHTML(InputList(data).render())
+            return renderHTML(I18n.scripts())
+        }
+        #expect(html.contains("\"errMax\":\"Es sind höchstens {{n}} Einträge erlaubt.\""))
     }
 }

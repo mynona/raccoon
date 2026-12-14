@@ -39,7 +39,64 @@ struct InputListView: TemplateRepresentable {
                 values: ["https://vapor.codes", "https://swift.org"],
                 validationType: .url
             )
-        )
+        ),
+        #previewVariant(
+            tr(
+                "Limited to 3 Entries (full)",
+                de: "Auf 3 Einträge begrenzt (voll)",
+                fr: "Limitée à 3 entrées (pleine)",
+                es: "Limitada a 3 entradas (llena)",
+                it: "Limitata a 3 voci (piena)"
+            ),
+            InputListData(
+                id: "limited",
+                label: LabelData(id: "limited", title: "Entries"),
+                values: ["Swift", "Vapor", "PostgreSQL"],
+                validationType: .custom(
+                    pattern: "^.{1,200}$",
+                    message: "1 to 200 characters"
+                ),
+                maxEntries: 3
+            )
+        ),
+        #previewVariant(
+            tr(
+                "Limited to 3 Entries (initial values above the limit)",
+                de: "Auf 3 Einträge begrenzt (Startwerte über dem Limit)",
+                fr: "Limitée à 3 entrées (valeurs initiales au-dessus de la limite)",
+                es: "Limitada a 3 entradas (valores iniciales por encima del límite)",
+                it: "Limitata a 3 voci (valori iniziali oltre il limite)"
+            ),
+            InputListData(
+                id: "overlimit",
+                label: LabelData(id: "overlimit", title: "Entries"),
+                values: ["a", "b", "c", "d"],
+                validationType: .custom(
+                    pattern: "^.{1,200}$",
+                    message: "1 to 200 characters"
+                ),
+                maxEntries: 3
+            )
+        ),
+        #previewVariant(
+            tr(
+                "Free Text, Limited to 15 Entries",
+                de: "Freitext, auf 15 Einträge begrenzt",
+                fr: "Texte libre, limitée à 15 entrées",
+                es: "Texto libre, limitada a 15 entradas",
+                it: "Testo libero, limitata a 15 voci"
+            ),
+            InputListData(
+                id: "freetext",
+                label: LabelData(id: "freetext", title: "Skills"),
+                values: ["Design Research"],
+                validationType: .custom(
+                    pattern: "^.{1,200}$",
+                    message: "1 to 200 characters"
+                ),
+                maxEntries: 15
+            )
+        ),
     ]
 
     func makeHtml(ctx: InputListData) -> String {

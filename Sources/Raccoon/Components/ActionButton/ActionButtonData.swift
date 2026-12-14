@@ -17,6 +17,7 @@ public struct ActionButtonData: Sendable {
     public let method: HTML.MethodAttributeValue?
     public let bindAriaExpanded: String?
     public let bindAriaPressed: String?
+    public let bindDisabled: String?
 
     // MARK: - 2. Content & Accessibility
     public let label: LocalizedText?
@@ -49,6 +50,7 @@ public struct ActionButtonData: Sendable {
     ///   - method: HTTP method paired with `action`.
     ///   - bindAriaExpanded: Optional Alpine expression bound to `:aria-expanded`. Must follow CSP expression rules.
     ///   - bindAriaPressed: Optional Alpine expression bound to `:aria-pressed`. Must follow CSP expression rules.
+    ///   - bindDisabled: Optional Alpine expression bound to `:disabled` and `:aria-disabled`. Must follow CSP expression rules.
     ///   - label: Label of the button. A string literal is shown as given in every language; pass
     ///     `LocalizedText(en:translations:)` to provide translations. The same applies to `ariaLabel` and `tooltip`.
     ///   - ariaLabel: Accessibility label override for screen readers.
@@ -74,6 +76,7 @@ public struct ActionButtonData: Sendable {
         method: HTML.MethodAttributeValue? = nil,
         bindAriaExpanded: String? = nil,
         bindAriaPressed: String? = nil,
+        bindDisabled: String? = nil,
 
         // 2. Content & Accessibility
         label: LocalizedText? = nil,
@@ -104,6 +107,7 @@ public struct ActionButtonData: Sendable {
         self.method = method
         self.bindAriaExpanded = bindAriaExpanded
         self.bindAriaPressed = bindAriaPressed
+        self.bindDisabled = bindDisabled
 
         // 2. Content & Accessibility
         self.label = label

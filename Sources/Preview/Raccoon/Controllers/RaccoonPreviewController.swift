@@ -48,6 +48,8 @@ public struct RaccoonPreviewController: RouteCollection, Sendable {
         preview.get("password-input", use: getPasswordInput)
         preview.get("pill", use: getPill)
         preview.get("quote", use: getQuote)
+        preview.get("entry-list", use: getEntryList)
+        preview.get("statement", use: getStatement)
         preview.get("radio", use: getRadio)
         preview.get("radio-group", use: getRadioGroup)
         preview.get("rating", use: getRating)
@@ -200,6 +202,18 @@ public struct RaccoonPreviewController: RouteCollection, Sendable {
     @Sendable
     func getModalDelete(_ request: Request) async throws -> Response {
         let view = request.templates.renderHtml(ModalDeleteView())
+        return view
+    }
+
+    @Sendable
+    func getEntryList(_ request: Request) async throws -> Response {
+        let view = request.templates.renderHtml(EntryListView())
+        return view
+    }
+
+    @Sendable
+    func getStatement(_ request: Request) async throws -> Response {
+        let view = request.templates.renderHtml(StatementView())
         return view
     }
 

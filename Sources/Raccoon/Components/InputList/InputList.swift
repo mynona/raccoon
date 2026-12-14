@@ -20,6 +20,14 @@ public struct InputList: TemplateRepresentable {
         for text in scriptTexts { text.recordUse() }
     }
 
+    /// Only lists with a maximum use the limit texts and bindings, so unlimited lists render as before.
+    private static let limitScriptText = LocalizedText(
+        "inputlist.errMax",
+        "At most {{n}} entries are allowed."
+    )
+
+    private var hasLimit: Bool { (data.maxEntries ?? 0) > 0 }
+
     private static let delete = LocalizedText("inputlist.delete", "Delete")
     private static let deleteValue = LocalizedText(
         "inputlist.deleteValue",
@@ -90,9 +98,10 @@ public struct InputList: TemplateRepresentable {
 
     @Builder<Element>
     func showAddButton() -> [Element] {
-        ActionButton(
+        let button = ActionButton(
             ActionButtonData(
                 clickAction: "add",
+                bindDisabled: hasLimit ? "isFull" : nil,
                 label: Self.add,
                 ariaLabel: Self.addValue,
                 htmlType: .button,
@@ -105,7 +114,16 @@ public struct InputList: TemplateRepresentable {
                 )
             )
         )
-        .render()
+        if hasLimit {
+            Div { button.render() }
+                .setAttribute(
+                    name: ":class",
+                    value: "{ 'opacity-50 cursor-not-allowed': isFull }"
+                )
+        }
+        else {
+            button.render()
+        }
     }
 
     @Builder<Element>
@@ -227,6 +245,9 @@ public struct InputList: TemplateRepresentable {
                         name: "x-model",
                         value: "newValue"
                     )
+                    .if(hasLimit) {
+                        $0.setAttribute(name: ":disabled", value: "isFull")
+                    }
                     .localized(.ariaLabel, Self.addNewValue)
                     .setAttribute(
                         name: "@input",
@@ -282,7 +303,7 @@ public struct InputList: TemplateRepresentable {
                       {
                         'border-1 \(inputFieldStyles.borderColorError)': (newError),
                         'border-1 \(inputFieldStyles.borderColorSuccess)': (newValue !== '' && !newError && regex.test(newValue)),
-                        'border-1 \(inputFieldStyles.borderColorDefault)': (!newError && !(newValue !== '' && regex.test(newValue)))
+                        'border-1 \(inputFieldStyles.borderColorDefault)': (!newError && !(newValue !== '' && regex.test(newValue)))\(hasLimit ? ",\n                        'opacity-50 cursor-not-allowed': isFull" : "")
                       }
                     """
             )
@@ -388,6 +409,7 @@ public struct InputList: TemplateRepresentable {
     public func render() -> [Element] {
         DebugComment("Input list")
         let _ = Self.recordScriptTexts()
+        let _ = hasLimit ? Self.limitScriptText.recordUse() : ()
         Script()
             .src("/js/raccoon-input-list.js")
             .setAttribute(
@@ -402,6 +424,16 @@ public struct InputList: TemplateRepresentable {
             }
 
             Div {
+
+                // Counter of a limited list
+                if hasLimit {
+                    Span {}
+                        .setAttribute(name: "x-show", value: "hasMax")
+                        .setAttribute(name: "x-text", value: "counterText")
+                        .setAttribute(name: "aria-live", value: "polite")
+                        .class("block mt-4 text-sm")
+                        .addClass(inputFieldStyles.textColorDefault)
+                }
 
                 showTable()
 
@@ -428,7 +460,7 @@ public struct InputList: TemplateRepresentable {
         .setAttribute(
             name: "x-data",
             value:
-                "inputListForm(\(JavaScriptEscaper.htmlAttributeEscape(jsonInitialValues())), \(JavaScriptEscaper.alpineStringLiteral(data.validationRegEx)), \(JavaScriptEscaper.alpineStringLiteral(data.validationMessage.resolved)))"
+                "inputListForm(\(JavaScriptEscaper.htmlAttributeEscape(jsonInitialValues())), \(JavaScriptEscaper.alpineStringLiteral(data.validationRegEx)), \(JavaScriptEscaper.alpineStringLiteral(data.validationMessage.resolved))\(hasLimit ? ", \(data.maxEntries ?? 0)" : ""))"
         )
         .setAttribute(
             name: "x-init",
