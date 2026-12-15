@@ -53,8 +53,8 @@ public struct FileUploadController: RouteCollection, Sendable {
     @Sendable
     func postSingle(_ request: Request) async throws -> Response {
         do {
-            let dto = try request.content.decode(SimulationController.SingleUploadDto.self)
-            guard let image = dto.image, image.data.readableBytes > 0 else {
+            let dto = try await request.content.decode(SimulationController.SingleUploadDto.self)
+            guard let image = dto.image, image.data.count > 0 else {
                 return request.redirect(to: "/preview/file-upload?error=no_file")
             }
 
@@ -62,7 +62,7 @@ public struct FileUploadController: RouteCollection, Sendable {
                 SimulationController.UploadedFileInfo(
                     fieldName: "image",
                     filename: image.filename,
-                    sizeInBytes: image.data.readableBytes,
+                    sizeInBytes: image.data.count,
                     contentType: image.contentType?.description
                 )
             ]
@@ -117,16 +117,16 @@ public struct FileUploadController: RouteCollection, Sendable {
     @Sendable
     func postMultiple(_ request: Request) async throws -> Response {
         do {
-            let dto = try request.content.decode(SimulationController.MultipleUploadDto.self)
-            guard let files = dto.files, !files.isEmpty, files.contains(where: { $0.data.readableBytes > 0 }) else {
+            let dto = try await request.content.decode(SimulationController.MultipleUploadDto.self)
+            guard let files = dto.files, !files.isEmpty, files.contains(where: { $0.data.count > 0 }) else {
                 return request.redirect(to: "/preview/multiple-file-upload?error=no_file")
             }
 
-            let uploadedFiles = files.filter { $0.data.readableBytes > 0 }.map { file in
+            let uploadedFiles = files.filter { $0.data.count > 0 }.map { file in
                 SimulationController.UploadedFileInfo(
                     fieldName: "files",
                     filename: file.filename,
-                    sizeInBytes: file.data.readableBytes,
+                    sizeInBytes: file.data.count,
                     contentType: file.contentType?.description
                 )
             }

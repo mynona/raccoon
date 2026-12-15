@@ -78,7 +78,7 @@ extension SimulationController {
         let start = min((page - 1) * per, records.count)
         let slice = Array(records[start..<min(start + per, records.count)])
 
-        let response = Response(status: .ok)
+        var response = Response(status: .ok)
         try response.content.encode(
             RaccoonPage(
                 items: slice,

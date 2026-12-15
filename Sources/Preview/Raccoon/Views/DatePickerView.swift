@@ -1,3 +1,4 @@
+import Foundation
 import HTML
 import Raccoon
 import SGML

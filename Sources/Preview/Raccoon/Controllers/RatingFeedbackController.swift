@@ -1,4 +1,5 @@
 import Foundation
+import Logging
 import Vapor
 
 /// Simulates the server side of the rating widget, in the same shape as the blog's
@@ -47,7 +48,7 @@ public struct RatingFeedbackController: RouteCollection, Sendable {
 
     @Sendable
     func post(_ request: Request) async throws -> Response {
-        guard let data = try? request.content.decode(Dto.self) else {
+        guard let data = try? await request.content.decode(Dto.self) else {
             throw Abort(
                 .badRequest,
                 reason:
@@ -64,7 +65,7 @@ public struct RatingFeedbackController: RouteCollection, Sendable {
             receivedAt: Date()
         )
         await Store.shared.add(entry)
-        request.logger.info("Feedback received: \(entry)")
+        Logger.current.info("Feedback received: \(entry)")
         return try await entry.encodeResponse(for: request)
     }
 
@@ -74,8 +75,8 @@ public struct RatingFeedbackController: RouteCollection, Sendable {
     }
 
     @Sendable
-    func clear(_ request: Request) async throws -> HTTPStatus {
+    func clear(_ request: Request) async throws -> Response {
         await Store.shared.clear()
-        return .noContent
+        return Response(status: .noContent)
     }
 }

@@ -24,7 +24,7 @@ struct TemplateRenderer {
         minify: Bool = true,
         indent: UInt8 = 4
     ) -> Response {
-        let response = respond(
+        var response = respond(
             render(template, type: .html, minify: minify, indent: indent),
             contentType: "text/html"
         )
@@ -78,7 +78,7 @@ struct TemplateRenderer {
         }
         return Response(
             status: .ok,
-            headers: ["content-type": contentType],
+            headers: [.contentType: contentType],
             body: .init(string: body)
         )
     }

@@ -1,3 +1,4 @@
+import Foundation
 import Vapor
 
 struct SimulationController: RouteCollection, Sendable {
@@ -47,9 +48,9 @@ struct SimulationController: RouteCollection, Sendable {
         routes.get("preview", "uploads-received") { @Sendable (_ req: Request) async throws -> [ReceivedUpload] in
             await UploadStore.shared.all()
         }
-        routes.delete("preview", "uploads-received") { @Sendable (_ req: Request) async throws -> HTTPStatus in
+        routes.delete("preview", "uploads-received") { @Sendable (_ req: Request) async throws -> Response in
             await UploadStore.shared.clear()
-            return .noContent
+            return Response(status: .noContent)
         }
     }
 
@@ -74,7 +75,7 @@ struct SimulationController: RouteCollection, Sendable {
     static func success(_ req: Request) async throws -> Response {
         Response(
             status: .ok,
-            headers: ["Content-Type": "text/plain; charset=utf-8"],
+            headers: [.contentType: "text/plain; charset=utf-8"],
             body: .init(string: "Success")
         )
     }
@@ -93,7 +94,7 @@ struct SimulationController: RouteCollection, Sendable {
         }
 
         let fakeData = DemoData.fakeSearchResults(for: query)
-        let response = Response(status: .ok)
+        var response = Response(status: .ok)
         try response.content.encode(fakeData, as: .json)
         return response
     }
@@ -176,14 +177,14 @@ struct SimulationController: RouteCollection, Sendable {
 
     @Sendable
     static func fakeSingleUpload(_ req: Request) async throws -> Response {
-        let dto = try req.content.decode(SingleUploadDto.self)
+        let dto = try await req.content.decode(SingleUploadDto.self)
         var files: [UploadedFileInfo] = []
         if let image = dto.image {
             files.append(
                 UploadedFileInfo(
                     fieldName: "image",
                     filename: image.filename,
-                    sizeInBytes: image.data.readableBytes,
+                    sizeInBytes: image.data.count,
                     contentType: image.contentType?.description
                 )
             )
@@ -204,7 +205,7 @@ struct SimulationController: RouteCollection, Sendable {
             )
         )
 
-        if req.headers.first(name: .accept)?.contains("text/html") == true {
+        if req.headers[.accept]?.contains("text/html") == true {
             if let first = files.first {
                 let encoded = first.filename.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? first.filename
                 return req.redirect(to: "/preview/file-upload?success=1&filename=\(encoded)")
@@ -213,14 +214,14 @@ struct SimulationController: RouteCollection, Sendable {
             }
         }
 
-        let response = Response(status: .ok)
+        var response = Response(status: .ok)
         try response.content.encode(result, as: .json)
         return response
     }
 
     @Sendable
     static func fakeMultipleUpload(_ req: Request) async throws -> Response {
-        let dto = try req.content.decode(MultipleUploadDto.self)
+        let dto = try await req.content.decode(MultipleUploadDto.self)
         var files: [UploadedFileInfo] = []
         if let fileList = dto.files {
             for file in fileList {
@@ -228,7 +229,7 @@ struct SimulationController: RouteCollection, Sendable {
                     UploadedFileInfo(
                         fieldName: "files",
                         filename: file.filename,
-                        sizeInBytes: file.data.readableBytes,
+                        sizeInBytes: file.data.count,
                         contentType: file.contentType?.description
                     )
                 )
@@ -251,7 +252,7 @@ struct SimulationController: RouteCollection, Sendable {
             )
         )
 
-        if req.headers.first(name: .accept)?.contains("text/html") == true {
+        if req.headers[.accept]?.contains("text/html") == true {
             if !files.isEmpty {
                 return req.redirect(to: "/preview/multiple-file-upload?success=1&count=\(files.count)")
             } else {
@@ -259,7 +260,7 @@ struct SimulationController: RouteCollection, Sendable {
             }
         }
 
-        let response = Response(status: .ok)
+        var response = Response(status: .ok)
         try response.content.encode(result, as: .json)
         return response
     }
@@ -269,13 +270,13 @@ struct SimulationController: RouteCollection, Sendable {
         var uploadedFiles: [UploadedFileInfo] = []
 
         // Extract files from multipart form
-        if let multipart = try? req.content.decode([String: File].self) {
+        if let multipart = try? await req.content.decode([String: File].self) {
             for (key, file) in multipart {
                 uploadedFiles.append(
                     UploadedFileInfo(
                         fieldName: key,
                         filename: file.filename,
-                        sizeInBytes: file.data.readableBytes,
+                        sizeInBytes: file.data.count,
                         contentType: file.contentType?.description
                     )
                 )
@@ -283,7 +284,7 @@ struct SimulationController: RouteCollection, Sendable {
         }
 
         // Also handle array of files if field was e.g. "files[]" or multi
-        if let multipartArrays = try? req.content.decode([String: [File]].self)
+        if let multipartArrays = try? await req.content.decode([String: [File]].self)
         {
             for (key, files) in multipartArrays {
                 for file in files {
@@ -291,7 +292,7 @@ struct SimulationController: RouteCollection, Sendable {
                         UploadedFileInfo(
                             fieldName: key,
                             filename: file.filename,
-                            sizeInBytes: file.data.readableBytes,
+                            sizeInBytes: file.data.count,
                             contentType: file.contentType?.description
                         )
                     )
@@ -299,7 +300,7 @@ struct SimulationController: RouteCollection, Sendable {
             }
         }
 
-        let altText = try? req.content.get(String.self, at: "alt_text")
+        let altText = try? await req.content.get(String.self, at: "alt_text")
 
         let result = UploadResult(
             status: "success",
@@ -316,7 +317,7 @@ struct SimulationController: RouteCollection, Sendable {
             )
         )
 
-        let response = Response(status: .ok)
+        var response = Response(status: .ok)
         try response.content.encode(result, as: .json)
         return response
     }

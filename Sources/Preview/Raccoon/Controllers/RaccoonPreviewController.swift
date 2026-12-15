@@ -7,7 +7,7 @@ public struct RaccoonPreviewController: RouteCollection, Sendable {
 
     public init() {}
 
-    public func boot(routes: RoutesBuilder) throws {
+    public func boot(routes: any RoutesBuilder) async throws {
         routes.get(use: getHome)
         routes.get("preview", use: getHome)
 
@@ -82,7 +82,7 @@ public struct RaccoonPreviewController: RouteCollection, Sendable {
         preview.get("glossary-entry", use: getGlossaryEntry)
         preview.get("glossary", use: getGlossary)
 
-        try routes.register(collection: SearchFieldController())
+        try await routes.register(collection: SearchFieldController())
     }
 
     @Sendable

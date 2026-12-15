@@ -17,9 +17,9 @@ public struct FormErrorSummaryController: RouteCollection, Sendable {
 
     public func boot(routes: RoutesBuilder) throws {
         let preview = routes.grouped("preview")
-        let slug = PathComponent(stringLiteral: FormErrorSummaryView.slug(for: validationMethod))
-        preview.get(slug, use: get)
-        preview.post(slug, use: post)
+        let slug = FormErrorSummaryView.slug(for: validationMethod)
+        preview.get("\(slug)", use: get)
+        preview.post("\(slug)", use: post)
     }
 
     /// What the browser sends. Everything is optional: an untouched field is missing or empty.
@@ -89,13 +89,13 @@ public struct FormErrorSummaryController: RouteCollection, Sendable {
 
     @Sendable
     func post(_ request: Request) async throws -> Response {
-        let data = try request.content.decode(Dto.self)
+        let data = try await request.content.decode(Dto.self)
 
         var errors = PreviewFormErrors()
         var formError: String?
 
         do {
-            try Dto.validate(content: request)
+            try await Dto.validate(content: request)
         }
         catch let error as ValidationsError {
             errors.merge(error)
@@ -187,14 +187,14 @@ public struct FormErrorSummaryController: RouteCollection, Sendable {
                 message: "Select at least one topic."
             )
         }
-        if hasAllFields && (data.cover?.data.readableBytes ?? 0) == 0 {
+        if hasAllFields && (data.cover?.data.count ?? 0) == 0 {
             errors.addError(
                 forKey: "cover",
                 message: "Upload a cover image."
             )
         }
         if hasAllFields
-            && (data.attachments ?? []).allSatisfy({ $0.data.readableBytes == 0 })
+            && (data.attachments ?? []).allSatisfy({ $0.data.count == 0 })
         {
             errors.addError(
                 forKey: "attachments",

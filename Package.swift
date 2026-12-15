@@ -1,11 +1,11 @@
-// swift-tools-version:6.3
+// swift-tools-version:6.4
 import CompilerPluginSupport
 import PackageDescription
 
 let package = Package(
     name: "raccoon",
     platforms: [
-        .macOS(.v15)
+        .macOS(.v27)
     ],
     products: [
         .library(
@@ -16,7 +16,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/vapor/vapor.git",
-            from: "4.122.2"
+            exact: "5.0.0-beta.6"
         ),
         .package(
             url: "https://github.com/BinaryBirds/swift-web-standards.git",
@@ -28,13 +28,7 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/swiftlang/swift-syntax.git",
-            from: "600.0.0"
-        ),
-        // swift-collections 1.7.0 needs the Swift 6.4 runtime symbol
-        // `swift_initBorrow`, which macOS 26 does not ship.
-        .package(
-            url: "https://github.com/apple/swift-collections.git",
-            "1.1.0"..<"1.7.0"
+            from: "602.0.0"
         ),
     ],
     targets: [
