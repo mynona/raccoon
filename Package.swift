@@ -16,7 +16,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/vapor/vapor.git",
-            exact: "5.0.0-beta.6"
+            exact: "5.0.0-beta.7"
         ),
         .package(
             url: "https://github.com/BinaryBirds/swift-web-standards.git",
@@ -115,6 +115,11 @@ let package = Package(
                 ),
             ],
             path: "Sources/Preview"
+        ),
+        .testTarget(
+            name: "PreviewTests",
+            dependencies: [.target(name: "Preview")],
+            path: "Tests/PreviewTests"
         ),
     ]
 )

@@ -1,5 +1,4 @@
 import Configuration
-import Foundation
 import HTML
 import Raccoon
 import SGML
@@ -7,27 +6,38 @@ import Vapor
 
 /// Environment variables of the preview app:
 /// - `HOST` (default `0.0.0.0`) and `PORT` (default `8090`) set the address.
-/// - `--hostname` / `--port` on the command line win over both.
+/// - `--hostname` / `--port` on the command line take precedence.
 ///
-/// Vapor 5 reads the address from `hostname`/`port` in the `ConfigReader`, which includes the `HOSTNAME`
-/// environment variable. Docker sets `HOSTNAME` to the container id and that would break the bind, so
-/// `HOST` and `PORT` are mapped explicitly and rank above the environment provider.
-func makeConfigReader() -> ConfigReader {
-    let environment = ProcessInfo.processInfo.environment
-    return ConfigReader(providers: [
-        CommandLineArgumentsProvider(),
+/// Map Vapor's `hostname` key to `HOST`, not Docker's `HOSTNAME`.
+func makeConfigReader(
+    arguments: [String] = CommandLine.arguments,
+    environment: EnvironmentVariablesProvider = .init()
+) async throws -> ConfigReader {
+    let commandLine = CommandLineArgumentsProvider(arguments: arguments)
+    let environment = environment.mapKeys { key in
+        key.components == ["hostname"] ? AbsoluteConfigKey(["host"], context: key.context) : key
+    }
+    let config = ConfigReader(providers: [
+        commandLine,
+        environment,
         InMemoryProvider(values: [
-            "hostname": .init(
-                .string(environment["HOST"] ?? "0.0.0.0"),
-                isSecret: false
-            ),
-            "port": .init(
-                .int(environment["PORT"].flatMap(Int.init) ?? 8090),
-                isSecret: false
-            ),
+            "hostname": .init(.string("0.0.0.0"), isSecret: false),
+            "port": .init(.int(8090), isSecret: false),
         ]),
-        EnvironmentVariablesProvider(),
     ])
+    guard config.string(forKey: "bind") == nil, config.string(forKey: "unix-socket") == nil else {
+        throw PreviewConfigurationError.unsupportedAddress
+    }
+    _ = try await config.fetchInt(forKey: "port")
+    return config
+}
+
+private enum PreviewConfigurationError: Error, CustomStringConvertible {
+    case unsupportedAddress
+
+    var description: String {
+        "Preview supports --hostname and --port, not --bind or --unix-socket."
+    }
 }
 
 func configure(_ app: Application) async throws {

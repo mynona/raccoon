@@ -1,6 +1,6 @@
 import Vapor
 
-let app = try Application(configReader: makeConfigReader())
+let app = try await Application(configReader: makeConfigReader())
 
 do {
     try await configure(app)
