@@ -46,9 +46,8 @@ public struct RatingStyles {
         "fixed inset-0 z-50 flex items-start sm:items-center justify-center px-4 pt-[15vh] sm:pt-4 overflow-y-auto"
 
     public static let backdrop: String = [
-        "fixed inset-0",
-        CommonStyles.backdropColor,
-        "z-40 backdrop-blur-sm",
+        "fixed inset-0 z-40",
+        CommonStyles.backdropStrong,
     ]
     .joined(separator: " ")
 

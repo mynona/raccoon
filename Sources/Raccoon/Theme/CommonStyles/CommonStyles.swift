@@ -100,6 +100,12 @@ public struct CommonStyles {
     public static let backgroundInverse: String =
         "bg-inverse-surface"
     public static let backdropColor: String = "bg-scrim"
+    public static let backdropLight: String = backdropColor
+    public static let backdropStrong: String = [
+        backdropColor,
+        "backdrop-blur-sm",
+    ]
+    .joined(separator: " ")
 
     // MARK: reset (normalization)
     public static let focusReset: String =
