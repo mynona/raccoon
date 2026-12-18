@@ -84,7 +84,7 @@ All preview views render inside the standalone `Basic` template (`Sources/Previe
 1. **Create the View**:
    - Add `Sources/Preview/Raccoon/Views/<ComponentName>View.swift`.
    - Wrap output in `Basic(title: "<ComponentName>") { ... }.render()`.
-   - Do NOT add domain imports (`raumnebenan_api_dto`, `OAuthHelpers`); this package has no such dependency.
+   - Do NOT add domain imports (`api_cms_dto`, `OAuthHelpers`); this package has no such dependency.
 2. **Add the Controller Route**:
    - In `Sources/Preview/Raccoon/Controllers/RaccoonPreviewController.swift`:
      - Add route registration in `boot(routes:)`: `preview.get("<route-slug>", use: get<ComponentName>)`.
@@ -100,7 +100,7 @@ All preview views render inside the standalone `Basic` template (`Sources/Previe
 Whenever modifying the preview application:
 - [ ] `swift build --target Preview` succeeds without warnings or errors.
 - [ ] `swift test` passes.
-- [ ] No file under `Sources/` imports `RaccoonRaumnebenan`, `OAuthHelpers` or `raumnebenan_api_dto`.
+- [ ] No file under `Sources/` imports `RaccoonRaumnebenan`, `OAuthHelpers` or `api_cms_dto`.
 - [ ] No view carries an unused property, constructor parameter, or import left over from a previous refactor (verify by checking it's actually read inside `render(_:)`).
 - [ ] All controller structs conform to `RouteCollection, Sendable`, and every route handler method is marked `@Sendable`.
 - [ ] No dead/unregistered handler methods remain in a controller (every `func` in a controller is wired up in `boot(routes:)` or is a legitimate private helper it calls).

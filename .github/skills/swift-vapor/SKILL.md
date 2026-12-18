@@ -326,7 +326,7 @@ These types are used across many components:
 | `ActionButtonType` | `.primary`, `.secondary`, `.tertiary`, `.warning`, `.icon` |
 | `FieldValidationType` | `.firstLastName`, `.email`, `.url`, `.integer`, `.amount`, `.phoneNumber`, `.ip4vAddress`, `.friendlyUrl`, `.custom(pattern:message:)` |
 | `SvgIcon` | Many cases — e.g. `.book`, `.lightbulb`, `.arrow_right_circle`. See `Sources/WebComponents/Svg/SvgIcon.swift` for full list. |
-| `API_OptionContext` | From `raumnebenan_api_dto` — value/title pair for select/checkbox options |
+| `API_OptionContext` | From `api_cms_dto` — value/title pair for select/checkbox options |
 | `LabelData` | Shared label config: `id: String`, `title: String?`, `required: Bool = true`, `xhtml: String?`, `position: Position = .left`, `size: ComponentSize = .base`, `isDisabled: Bool = false` |
 | `ErrorMessageData` | Inline error display: `errorMessages: [String]?`, `id: String?`, `hasIcon: Bool = false` |
 | `HelperTextData` | Hint text below inputs: `id: String`, `title: String?` |

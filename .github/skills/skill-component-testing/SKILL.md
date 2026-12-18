@@ -28,12 +28,12 @@ Tests/
 
 1. **`Raccoon` must stay framework-neutral and domain-agnostic**:
    - No `import Vapor` or `import NIO` in `Sources/Raccoon`.
-   - No `raumnebenan_api_dto`, `raumnebenan_library` or `OAuthHelpers` dependency, in the sources or in `RaccoonTests`.
+   - No `api_cms_dto`, `raumnebenan_library` or `OAuthHelpers` dependency, in the sources or in `RaccoonTests`.
    - Check with:
      ```bash
      swift build --target Raccoon
      ! grep -rnE 'import (Vapor|NIO)' Sources/Raccoon
-     ! grep -rn 'raumnebenan_api_dto' Sources/Raccoon Tests/RaccoonTests
+     ! grep -rn 'api_cms_dto' Sources/Raccoon Tests/RaccoonTests
      ```
 
 2. **Rendering is request-free**: `TemplateRepresentable.render()` takes no arguments. Apps wrap `renderString()` in their own response type.
