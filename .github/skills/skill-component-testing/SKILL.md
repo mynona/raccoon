@@ -28,7 +28,7 @@ Tests/
 
 1. **`Raccoon` must stay framework-neutral and domain-agnostic**:
    - No `import Vapor` or `import NIO` in `Sources/Raccoon`.
-   - No `api_cms_dto`, `raumnebenan_library` or `OAuthHelpers` dependency, in the sources or in `RaccoonTests`.
+   - No `api_cms_dto`, `helpers` or `OAuthHelpers` dependency, in the sources or in `RaccoonTests`.
    - Check with:
      ```bash
      swift build --target Raccoon
