@@ -5,18 +5,18 @@ description: How Raccoon runs Alpine.js under a strict Content-Security-Policy w
 
 # Alpine under CSP: no `eval`, restricted expressions
 
-`script-src` has no `'unsafe-eval'`. Alpine therefore runs as the **`@alpinejs/csp` build**, which parses expressions itself instead of calling `new Function`. That parser is much smaller than JavaScript. An expression it cannot parse fails **at runtime in the browser**, not at build time, and only the affected binding stops working. The nonce side of the policy is in `skill-csp-nonce`.
+`script-src` has no `'unsafe-eval'`, so Alpine runs as the **`@alpinejs/csp` build** with its own, much smaller expression parser. An expression it cannot parse fails **at runtime in the browser**, never at build time, and only that binding stops working. Nonce side: `skill-csp-nonce`.
 
 ## The bundle
 
-- Source: `Theming/index.js` and the `tailwind` build import `@alpinejs/csp` (not `alpinejs`) plus the plugins `@alpinejs/focus`, `@alpinejs/sort` and `@alpinejs/ui`. `window.Alpine = Alpine` stays, because `@alpinejs/ui` reads the global.
-- Output: `Public/js/raccoon-alpine-csp-bundle.js`. Pages load it after `raccoon-i18n.js` and `raccoon-alpine-helper.js`, and after any script that registers `Alpine.data` for the page.
-- A script that registers `Alpine.data(...)` listens to `alpine:init` (or checks `window.Alpine`). It must be loaded **before** the bundle starts Alpine.
-- Never add an Alpine build that needs `eval` back to the page, and never add `'unsafe-eval'` to a `SecurityHeadersMiddleware`.
+- Source: `tailwind/index.js` (`raccoon/Theming/index.js` is its copy) imports `@alpinejs/csp` (not `alpinejs`) plus `@alpinejs/focus`, `@alpinejs/sort`, `@alpinejs/ui`. Keep `window.Alpine = Alpine`: `@alpinejs/ui` reads the global.
+- Build: `npm run build` in `tailwind` writes `raccoon/Public/js/raccoon-alpine-csp-bundle.js` and copies all `Public/js/*.js` to `cms`, `oauth_server`, `blog`, `raccoon-raumnebenan`.
+- Load order: `raccoon-i18n.js`, `raccoon-alpine-helper.js` (both written by `I18n.scripts()`), any script that registers `Alpine.data`, then the bundle. Such a script listens to `alpine:init` (or checks `window.Alpine`) and must load **before** the bundle starts Alpine.
+- Never add an Alpine build that needs `eval`, never add `'unsafe-eval'` to a `SecurityHeadersMiddleware`.
 
 ## What an attribute may contain
 
-The allowed subset, tested with `@alpinejs/csp` 3.17.5:
+Allowed subset, tested with `@alpinejs/csp` 3.17.x:
 
 | Allowed | Not allowed: move into the component's JS file |
 | --- | --- |
@@ -33,35 +33,28 @@ Prefer **one method call** in the attribute (`@click="toggle()"`, `:class="class
 
 ## Where logic goes
 
-1. A component with state or more than a trivial expression gets an `Alpine.data('name', ...)` factory in its own `Public/js/raccoon-<name>.js`. Swift passes values as **literal arguments** to `x-data="name({ ... })"`.
-2. The `Alpine.data` name must be registered. `x-data="name(...)"` where `name` is only a `window.*` function does not work.
-3. Behaviour that several components share goes into `raccoon-alpine-helper.js`:
-   - magics `$t`, `$pick` (localisation), `$navigate`, `$postForm`, `$isDesktop`, `$returnToCallerPage`, `$clickFirstNavLink`
-   - the `x-safe-html` directive, the replacement for `x-html` (server-sanitised HTML only)
-   - layout components such as `dashboardLayout` and `frontendLayout`
-4. Localised text in an expression is `$t('key', vars, 'Fallback')` or `$pick({...}, vars, 'Fallback')`. `LocalizedText.alpineExpression` emits exactly that. Never read `window.RaccoonI18n` in an attribute.
-5. Events between components use `$dispatch('name', { detail })` and a `.window` listener, not `window.dispatchEvent(new CustomEvent(...))`.
-6. Edit JS in `raccoon/Public/js` first (it is the single source), then copy it to every consumer. A new Swift attribute that calls a new method ships **together** with the JS, or the binding breaks silently.
+1. A component with state or a non-trivial expression gets an `Alpine.data('name', ...)` factory in its own `Public/js/raccoon-<name>.js`. Swift passes **literal arguments**: `x-data="name({ ... })"`. The name must be registered with `Alpine.data`; a bare `window.*` function does not work.
+2. Shared behaviour goes into `raccoon-alpine-helper.js`: magics `$t`, `$pick`, `$navigate`, `$postForm`, `$isDesktop`, `$returnToCallerPage`, `$clickFirstNavLink`; the `x-safe-html` directive (replaces `x-html`, server-sanitised HTML only); layout components `dashboardLayout`, `frontendLayout`.
+3. Localised text in an expression is `$t('key', vars, 'Fallback')` or `$pick({...}, vars, 'Fallback')`; `LocalizedText.alpineExpression` emits exactly that. Never read `window.RaccoonI18n` in an attribute.
+4. Events between components: `$dispatch('name', { detail })` plus a `.window` listener, not `window.dispatchEvent(new CustomEvent(...))`.
+5. JS source and copy rules: `skill-csp-nonce`. A new Swift attribute that calls a new method ships **together** with the JS, or the binding breaks silently.
 
 ## Expressions that callers pass in
 
-Several component APIs accept a raw Alpine expression: `clickAction`, `bindAction`, `bindId`, `bindTooltipId`, `bindAriaExpanded`, `bindAriaPressed`, `bindShow`, `bindTitle`, `bindAriaLabel`, `visibleWhen`, `xhtml`, and the `DataTableAction` fields. They follow the same rules. Document the rule on the parameter, and write callers in the CSP-safe form (`(open = false) || ($store.modal = false)`, not `open = false, $store.modal = false`).
+These component parameters take a raw Alpine expression and follow the same rules: `clickAction`, `bindAction`, `bindId`, `bindTooltipId`, `bindAriaExpanded`, `bindAriaPressed`, `bindShow`, `bindTitle`, `bindAriaLabel`, `visibleWhen`, `xhtml`, the `DataTableAction` fields. Document the rule on the parameter; write callers CSP-safe (`(open = false) || ($store.modal = false)`, not `open = false, $store.modal = false`).
 
 ## Expressions that Swift assembles
 
-A static check cannot see an expression that is built from pieces at runtime, for example `"'\(label): ' + (row['\(key)'] ?? '')"`. These are the ones that slip through. When a component builds an expression from a variable:
-
-- write it in the allowed subset (`||` instead of `??`, `+` instead of a template literal);
-- add a unit test that renders the component and asserts the output contains none of `??`, `?.`, `=>` and a backtick.
+Expressions built from variables at runtime (`"'\(label): ' + (row['\(key)'] ?? '')"`) escape any static check. Write them in the allowed subset (`||` not `??`, `+` not a template literal) and add a unit test that renders the component and asserts the output contains none of `??`, `?.`, `=>` and a backtick.
 
 ## Verify a change
 
-Nothing checks Alpine expressions at build time, so a change is verified by running it under the real policy.
+Nothing checks Alpine expressions at build time; verify under the real policy.
 
-1. **Unit tests.** `swift test` must pass. Add a render test for every component that builds an expression (see above). Tests that assert old attribute strings are updated in the same change.
-2. **Run the Preview with the real header.** `SecurityHeadersMiddleware` of the Preview sends `script-src 'self'` without `'unsafe-eval'`, so the browser itself rejects anything the CSP parser cannot handle. Start it with `swift run Preview`, or build the product first with `swift build --product Preview`.
-3. **Open the changed page with the console visible and use the component:** open it, type, submit, sort, close, switch the language. Look for `CSP Parser Error`, `Undefined variable` and `Refused to ...` (a policy violation).
-4. **Scan a page for forbidden syntax.** Paste this into the console to list every Alpine attribute that the CSP parser will reject:
+1. `swift test`. Add a render test for every component that builds an expression; update tests that assert old attribute strings.
+2. Run the Preview: `swift run Preview` (or `swift build --product Preview`). Its `SecurityHeadersMiddleware` sends `script-src 'self' https://unpkg.com` (no `'unsafe-eval'`), so the browser rejects anything the CSP parser cannot handle.
+3. Open the changed page with the console visible and use the component (open, type, submit, sort, close, switch language). Look for `CSP Parser Error`, `Undefined variable`, `Refused to ...`.
+4. Scan the page for forbidden syntax. Paste into the console:
 
    ```js
    const bad = /\?\?|\?\.|=>|`|\btypeof\b|\bnew\s+[A-Z]|\b(window|document|navigator|Math|JSON|Promise)\b|;\s*\S/;
@@ -72,10 +65,8 @@ Nothing checks Alpine expressions at build time, so a change is verified by runn
    );
    ```
 
-   An empty array means no known-bad syntax on that page. A word inside a string literal (a URL such as `/cms/document/{id}`) also matches, so read each hit. Repeat the scan on pages that render lists and tables with callers' expressions, because those are built from data.
-5. **Check every page type that uses the component**, not only the Preview page: a table, a form, a dialog and an edit page can each pass different expressions.
-
-A clean console on one page does not prove the others. Expressions inside `x-for`, `x-if` and `x-show="false"` blocks are only parsed when they render.
+   An empty array means no known-bad syntax. A word inside a string literal (e.g. a URL) also matches: read each hit. Repeat on pages with lists and tables, whose expressions are built from data.
+5. Check every page type that uses the component (table, form, dialog, edit page): they pass different expressions. Expressions inside `x-for`, `x-if` and `x-show="false"` are only parsed when they render.
 
 ## Reading the errors
 
@@ -87,13 +78,13 @@ A clean console on one page does not prove the others. Expressions inside `x-for
 | `x is not defined` for an `Alpine.data` name | The factory script loads after Alpine started, or is missing | Load order; copy the JS file |
 | A binding does nothing and no error | The error was swallowed in a `x-for` or a `:attr` | Look at the first error in the console, then read the attribute in the DOM |
 
-Each row in a list (`x-for`, a table) logs its own error, so one bad expression in a 20-row table produces 20 identical errors. Fix the expression once.
+Each row of a list logs its own error: one bad expression in a 20-row table gives 20 identical errors.
 
 ## Plugins
 
-`focus` (`x-trap`), `sort` (`x-sort`, `x-sort:handle`) and `ui` (`x-switch`, `x-combobox`) work with the CSP build. They run no `eval`. Only the expressions you write in their attributes are parsed, so the rules above apply to those. Give `x-sort` a method name (`x-sort="reorder"`), not an inline function, and write combobox helpers (`display-value`, `aria-activedescendant`) as methods or getters.
+`focus` (`x-trap`), `sort` (`x-sort`, `x-sort:handle`) and `ui` (`x-switch`, `x-combobox`) run no `eval`; only the expressions in their attributes are parsed. Give `x-sort` a method name (`x-sort="sortItem"`), not an inline function; write combobox helpers (`display-value`, `aria-activedescendant`) as methods or getters.
 
-Rewrites that `x-combobox` needs:
+`x-combobox` rewrites:
 
 | Breaks | Use instead |
 | --- | --- |
@@ -101,13 +92,12 @@ Rewrites that `x-combobox` needs:
 | `:aria-activedescendant="isOpen && $combobox.activeIndex !== null ? \`${id}-option-${$combobox.activeIndex}\` : null"` | A getter `activeDescendant` in the JS, reading `this.$combobox` |
 | `:id="\`${$root.id}-option-${idx}\`"` | `:id="$root.id + '-option-' + idx"` |
 
-If a plugin directive ever needs an expression the parser rejects: first move the logic into a method or getter and reference it by name; only for small cases such as a focus trap replace the directive with plain JS in the component file.
+If a plugin directive needs an expression the parser rejects, move the logic into a method or getter; only for small cases (a focus trap) replace the directive with plain JS in the component file.
 
 ## Checklist
 
-1. Is the expression one call, a literal, a property or a simple operator? If not, make it a method.
-2. Does it use `window`, `document`, `Math` or `RaccoonI18n`? Move it to JS or use `$t` / `$pick`.
-3. Is it built from variables in Swift? Use the allowed subset and add a render test.
-4. Did the JS change? Copy it to every consumer and bump the git `revision:` of the library in each `Package.swift`.
-5. `swift test` green.
-6. Opened the page under the real header, used the component, ran the attribute scan, console empty.
+1. One call, literal, property or simple operator? Otherwise make it a method.
+2. `window`, `document`, `Math`, `RaccoonI18n`? Move to JS or use `$t` / `$pick`.
+3. Built from variables in Swift? Allowed subset plus a render test.
+4. JS changed? `npm run build` in `tailwind` (copies it) and bump the git `revision:` of `raccoon` in each dependent `Package.swift`.
+5. `swift test` green; page opened under the real header, attribute scan done, console empty.

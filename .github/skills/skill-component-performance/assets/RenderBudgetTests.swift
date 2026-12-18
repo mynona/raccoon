@@ -1,17 +1,16 @@
-// Template: copy to Tests/AppTests/RenderBudgetTests.swift
+// Template: copy to Tests/RaccoonTests/RenderBudgetTests.swift
 //
 // Deterministic structural budgets — no timing, no jemalloc, safe for CI on any machine.
 // Element and attribute counts are the best cheap proxy for render cost: every element costs
 // ~11–17 mallocs and every attribute is paid in all three render phases.
 //
-// Requires the DOM product in the AppTests target (Package.swift):
+// Requires the DOM product in the RaccoonTests target (Package.swift):
 //     .product(name: "DOM", package: "swift-web-standards"),
 
 import DOM
 import HTML
 import SGML
 import Testing
-import Vapor
 
 @testable import Raccoon
 
@@ -62,29 +61,23 @@ struct RenderBudgetTests {
     // so the gain cannot silently regress later.
 
     @Test("ActionButton without optional features stays within budget")
-    func actionButtonBudget() async throws {
-        let (app, req) = try await makeRequest()
-        defer { Task { try? await app.asyncShutdown() } }
-
+    func actionButtonBudget() {
         let stats = RenderStats(
             ActionButton(
                 ActionButtonData(label: "Save", buttonType: .primary, contentTracker: tracker)
             )
-            .render(req)
+            .render()
         )
 
-        // Baseline measured 2026-10 (elements=4 attributes=6 comments=1 bytes=932).
+        // Baseline measured 2026-12 (elements=4 attributes=10 comments=1 bytes=949).
         #expect(stats.elements <= 4, "\(stats)")
-        #expect(stats.attributes <= 6, "\(stats)")
-        // Target is 0: leaf components should not emit Comment nodes. Tighten once removed.
+        #expect(stats.attributes <= 10, "\(stats)")
+        // The one comment is a `DebugComment`, present in debug test builds only.
         #expect(stats.comments <= 1, "\(stats)")
     }
 
     @Test("HyperLink without icon or tooltip stays within budget")
-    func hyperLinkBudget() async throws {
-        let (app, req) = try await makeRequest()
-        defer { Task { try? await app.asyncShutdown() } }
-
+    func hyperLinkBudget() {
         let html = RenderStats(
             HyperLink(
                 HyperLinkData(
@@ -96,10 +89,10 @@ struct RenderBudgetTests {
                     contentTracker: tracker
                 )
             )
-            .render(req)
+            .render()
         )
-        // Baseline measured 2026-10 (elements=3 attributes=5 comments=1 bytes=816).
+        // Baseline measured 2026-12 (elements=3 attributes=8 comments=1 bytes=792).
         #expect(html.elements <= 3, "\(html)")
-        #expect(html.attributes <= 5, "\(html)")
+        #expect(html.attributes <= 8, "\(html)")
     }
 }

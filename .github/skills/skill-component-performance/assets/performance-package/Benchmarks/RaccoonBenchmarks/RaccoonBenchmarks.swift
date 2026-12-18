@@ -3,17 +3,12 @@ import Foundation
 import HTML
 import Raccoon
 import SGML
-import Vapor
 import WebBuilders
-
-// Components only need a Request to satisfy `TemplateRepresentable.render(_:)`.
-nonisolated(unsafe) private var app: Application!
-nonisolated(unsafe) private var request: Request!
 
 private let tracker = MatomoContentTracker(name: "bench", piece: "button", target: "#")
 
-/// Full pipeline, identical to `TemplateRenderer.renderHtml`: build → DOM node → String.
-/// Always measure through this helper; measuring `render(request)` alone hides ~40 % of the cost.
+/// Full pipeline, identical to `TemplateRepresentable.renderString`: build → DOM node → String.
+/// Always measure through this helper; measuring `render()` alone hides ~40 % of the cost.
 @inline(__always)
 func html(_ elements: [SGML.Element]) -> String {
     elements.map { Document(type: .unspecified, root: $0).render(indent: 0) }.joined()
@@ -33,14 +28,6 @@ let benchmarks: @Sendable () -> Void = {
         maxDuration: .seconds(2),
         maxIterations: 10_000
     )
-
-    Benchmark.setup = {
-        app = try await Application.make(.testing)
-        request = Request(application: app, on: app.eventLoopGroup.next())
-    }
-    Benchmark.teardown = {
-        try await app.asyncShutdown()
-    }
 
     registerReferencePatternBenchmarks()
 
@@ -62,7 +49,7 @@ let benchmarks: @Sendable () -> Void = {
                             contentTracker: tracker
                         )
                     )
-                    .render(request)
+                    .render()
                 )
             )
         }
@@ -82,7 +69,7 @@ let benchmarks: @Sendable () -> Void = {
                             contentTracker: tracker
                         )
                     )
-                    .render(request)
+                    .render()
                 )
             )
         }
@@ -102,7 +89,7 @@ let benchmarks: @Sendable () -> Void = {
                             contentTracker: tracker
                         )
                     )
-                    .render(request)
+                    .render()
                 )
             )
         }
@@ -121,12 +108,12 @@ let benchmarks: @Sendable () -> Void = {
                         for i in 0..<100 {
                             ActionButton(
                                 ActionButtonData(
-                                    label: "Item \(i)",
+                                    label: LocalizedText(verbatim: "Item \(i)"),
                                     buttonType: .secondary,
                                     contentTracker: tracker
                                 )
                             )
-                            .render(request)
+                            .render()
                         }
                     }
                 ])
@@ -139,14 +126,6 @@ let benchmarks: @Sendable () -> Void = {
     Benchmark("Svg/icon check 16") { benchmark in
         for _ in benchmark.scaledIterations {
             blackHole(html([Svg.icon(.check, width: 16, height: 16)]))
-        }
-    }
-
-    // MARK: - templates
-
-    Benchmark("MasterHead/cmsHead") { benchmark in
-        for _ in benchmark.scaledIterations {
-            blackHole(html([MasterHead.cmsHead]))
         }
     }
 }
