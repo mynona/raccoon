@@ -1,0 +1,53 @@
+import HTML
+import SGML
+import SVG
+import WebBuilders
+
+public struct Logo: TemplateRepresentable {
+    let data: LogoData
+    typealias buttonStyles = ActionButtonStyles
+
+    public init(
+        _ data: LogoData
+    ) {
+        self.data = data
+    }
+
+    @Builder<Element>
+    public func render() -> [Element] {
+
+        DebugComment("Logo")
+        Div {
+
+            A {
+                Span { Svg.logo() }
+
+            }
+            .localized(
+                .ariaLabel,
+                LocalizedText("logo.home", "Go to home")
+            )
+            .href(data.destination)
+            .class("inline-flex")
+            .addClass("focus:outline-hidden focus-visible:outline-hidden")
+            // Matomo
+            .flagAttribute("data-track-content")
+            .setAttribute(
+                name: "data-content-name",
+                value: "logo"
+            )
+            .setAttribute(
+                name: "data-content-piece",
+                value: "link.home"
+            )
+            .setAttribute(
+                name: "data-content-target",
+                value: data.destination
+            )
+
+        }
+        .class("inline-flex")
+        .addClass(buttonStyles.iconButton)
+
+    }
+}
