@@ -4,8 +4,8 @@ UI web components built with [swift-web-standards](https://github.com/binarybird
 
 ## Requirements
 
-- Swift 6.2+
-- macOS 15+
+- Swift 6.4+
+- macOS 27+
 
 ## Preview 
 
