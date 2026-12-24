@@ -184,7 +184,7 @@ html {
 --color-surface: var(--color-white);
 --color-surface-dark: var(--color-emerald-mine-themedark-800);
 --color-on-surface: var(--color-gray-950);
---color-on-surface-variant: var(--color-emerald-mine-theme-700);
+--color-on-surface-variant: var(--color-gray-950);
 --color-on-surface-dim: var(--color-gray-500);
 --color-on-surface-bright: var(--color-gray-950);
 --color-inverse-surface: var(--color-gray-800);
@@ -614,10 +614,22 @@ html {
     font-family: var(--font-serif);
   }
 
-  /* Heading 1 - Main titles */
+  /* Heading 1 - Main titles. Same size as the h2 of the same prose size (typography plugin). */
   .prose > h1, .prose > * > h1 {
     font-family: var(--font-sans);
     font-size: 1.5em !important;
+  }
+
+  @variant sm {
+    .sm\:prose-lg > h1, .sm\:prose-lg > * > h1 {
+      font-size: 1.6666667em !important;
+    }
+  }
+
+  @variant xl {
+    .xl\:prose-xl > h1, .xl\:prose-xl > * > h1 {
+      font-size: 1.8em !important;
+    }
   }
 
   /* Headings 2 & 3 - Subheadings with underline accent */
